@@ -1,0 +1,2212 @@
+<!-- ... existing code ... -->
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&amp;family=Noto+Sans+JP:wght@400;500;700&amp;display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome İkonları -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- CodeMirror CSS & JS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+
+    <!-- Skulpt (Tarayıcı İçi Gerçek Python Motoru) -->
+    <script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js"></script>
+
+    <script>
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                darkMode: 'class',
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Inter', 'Noto Sans JP', 'Cairo', 'sans-serif'],
+                            mono: ['JetBrains Mono', 'monospace'],
+                        },
+                        colors: {
+                            bgMain: '#0d0b14',
+                            bgPanel: '#161224',
+                            bgElevated: '#211c33',
+                            borderSubtle: '#2f2847',
+                            pinkPrimary: '#ff4d94',
+                            pinkLight: '#ff7eb3',
+                            pinkDark: '#d93678',
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+
+    <style>
+        /* Özel Kaydırma Çubukları */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d0b14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2f2847;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff4d94;
+        }
+
+        /* CodeMirror Özel Pembe & Karanlık Tema (Her zaman LTR) */
+        .CodeMirror {
+            height: 100% !important;
+            width: 100% !important;
+            background-color: #0d0b14 !important;
+            color: #e2e8f0 !important;
+            font-family: 'JetBrains Mono', monospace !important;
+            font-size: 14.5px;
+            line-height: 1.6;
+            padding-top: 8px;
+            direction: ltr !important;
+            text-align: left !important;
+        }
+        @media (max-width: 768px) {
+            .CodeMirror {
+                font-size: 13.5px;
+            }
+        }
+        .CodeMirror-gutters {
+            background-color: #13101d !important;
+            border-right: 1px solid #26203b !important;
+            padding-right: 6px;
+        }
+<!-- ... existing code ... -->
+        /* Pembe Parlama Efekti */
+        .pink-glow {
+            box-shadow: 0 0 18px rgba(255, 77, 148, 0.35);
+        }
+        .pink-glow:hover {
+            box-shadow: 0 0 24px rgba(255, 77, 148, 0.55);
+        }
+
+        /* Arapça RTL Geçiş Ayarları */
+        [dir="rtl"] .rtl-flip {
+            transform: scaleX(-1);
+        }
+    </style>
+<!-- ... existing code ... -->
+<body class="bg-bgMain text-slate-100 font-sans h-[100dvh] w-screen overflow-hidden flex flex-col select-none md:select-auto">
+
+    <!-- ÜST NAVİGASYON BARI (HEADER) -->
+    <header class="h-14 bg-bgPanel border-b border-borderSubtle px-2.5 md:px-5 flex items-center justify-between shrink-0 z-20 gap-2">
+        <!-- Sol: Logo & Ders Menüsü Butonu -->
+        <div class="flex items-center gap-2 md:gap-3.5 min-w-0">
+            <button id="toggleLessonsBtn" onclick="toggleSidebar()" class="touch-btn flex items-center gap-2 px-2.5 sm:px-3 py-2 rounded-xl bg-bgElevated hover:bg-pinkPrimary/20 border border-borderSubtle hover:border-pinkPrimary/50 text-pinkLight transition active:scale-95 shrink-0" title="Python Dersleri">
+                <i class="fa-solid fa-graduation-cap text-base"></i>
+                <span data-i18n="lessonsBtn" class="text-xs sm:text-sm font-semibold hidden sm:inline">Python Dersleri</span>
+            </button>
+
+            <div class="flex items-center gap-2 min-w-0">
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-pinkPrimary to-purple-600 flex items-center justify-center shadow-lg pink-glow shrink-0">
+                    <i class="fa-brands fa-python text-white text-lg sm:text-xl"></i>
+                </div>
+                <div class="truncate">
+                    <h1 class="font-bold text-sm sm:text-base md:text-lg tracking-tight leading-none flex items-center gap-1.5">
+                        Py<span class="text-pinkPrimary">Pembe</span>
+                        <span data-i18n="studioBadge" class="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-pinkPrimary/15 text-pinkLight border border-pinkPrimary/30 hidden xl:inline-block">Stüdyo</span>
+                    </h1>
+                    <p data-i18n="subtitle" class="text-[11px] text-slate-400 hidden md:block truncate">Çok Dilli Python &amp; Web Kodlama Ortamı</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orta / Sağ: Dil Seçici + Dosya İşlemleri + Çalıştır Butonu -->
+        <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+            <!-- Çoklu Dil Seçici (TR / EN / JA / AR) -->
+            <div class="relative flex items-center bg-bgElevated border border-borderSubtle rounded-xl px-2 py-1.5 hover:border-pinkPrimary/50 transition">
+                <i class="fa-solid fa-language text-pinkLight text-sm me-1.5"></i>
+                <select id="languageSelector" onchange="setLanguage(this.value)" aria-label="Language" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-100 focus:outline-none cursor-pointer pr-1">
+                    <option value="tr" class="bg-bgPanel text-white">TR • Türkçe</option>
+                    <option value="en" class="bg-bgPanel text-white">EN • English</option>
+                    <option value="ja" class="bg-bgPanel text-white">JA • 日本語</option>
+                    <option value="ar" class="bg-bgPanel text-white">AR • العربية</option>
+                </select>
+            </div>
+
+            <!-- Cihazdan Dosya Aç -->
+            <input type="file" id="fileUploadInput" class="hidden" accept=".py,.js,.css,.html,.json,.txt,.md,.csv,.xml" onchange="handleFileUpload(event)">
+            <button onclick="document.getElementById('fileUploadInput').click()" class="touch-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-bgElevated hover:bg-slate-800 border border-borderSubtle text-slate-200 text-xs sm:text-sm font-medium transition active:scale-95" data-i18n-title="openFileTitle" title="Cihazdan Dosya Yükle">
+                <i class="fa-solid fa-folder-open text-pinkLight"></i>
+                <span data-i18n="openBtn" class="hidden lg:inline">Dosya Aç</span>
+            </button>
+
+            <!-- Farklı Kaydet / İndir Modal Butonu -->
+            <button onclick="openSaveModal()" class="touch-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-bgElevated hover:bg-slate-800 border border-borderSubtle text-slate-200 text-xs sm:text-sm font-medium transition active:scale-95" data-i18n-title="saveFileTitle" title="Dosyayı Farklı Formatta İndir">
+                <i class="fa-solid fa-download text-pinkLight"></i>
+                <span data-i18n="saveBtn" class="hidden lg:inline">Kaydet</span>
+            </button>
+
+            <!-- Web Önizleme Butonu -->
+            <button onclick="openWebPreview()" class="touch-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-bgElevated hover:bg-slate-800 border border-borderSubtle text-slate-200 text-xs sm:text-sm font-medium transition active:scale-95" data-i18n-title="previewTitle" title="HTML/CSS/JS Canlı Önizleme">
+                <i class="fa-solid fa-globe text-sky-400"></i>
+                <span data-i18n="previewBtn" class="hidden xl:inline">Önizleme</span>
+            </button>
+
+            <!-- ÇALIŞTIR BUTONU -->
+            <button id="runCodeBtn" onclick="runPythonCode()" class="touch-btn flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2 rounded-xl bg-gradient-to-r from-pinkPrimary to-pink-600 hover:from-pinkLight hover:to-pinkPrimary text-white font-semibold text-xs sm:text-sm shadow-lg pink-glow transition transform active:scale-95">
+                <i class="fa-solid fa-play rtl-flip"></i>
+                <span data-i18n="runBtn">Çalıştır</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ANA ÇALIŞMA ALANI -->
+    <div class="flex-1 flex overflow-hidden relative">
+
+        <!-- SOL/YAN PANEL: İNTERAKTİF PYTHON EĞİTİMİ -->
+        <aside id="lessonsSidebar" class="w-full sm:w-80 md:w-96 bg-bgPanel border-e border-borderSubtle flex flex-col shrink-0 z-30 absolute md:relative inset-y-0 start-0 transform transition-transform duration-300 ease-in-out translate-x-0">
+            <!-- Dersler Üst Başlık -->
+            <div class="p-3.5 border-b border-borderSubtle flex items-center justify-between bg-bgElevated/50">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-pinkPrimary animate-pulse"></span>
+                    <h2 data-i18n="tutorialHeading" class="font-bold text-sm text-white">Yeni Başlayanlar İçin Python</h2>
+                </div>
+                <button onclick="toggleSidebar()" class="touch-btn p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+
+            <!-- Ders Seçim Listesi (Yatay Kaydırılabilir Haplar) -->
+            <div id="lessonPills" class="p-2.5 border-b border-borderSubtle flex gap-1.5 overflow-x-auto shrink-0 bg-bgMain/40"></div>
+
+            <!-- Aktif Ders İçeriği -->
+            <div id="lessonContentArea" class="flex-1 overflow-y-auto p-4 space-y-4 select-text"></div>
+
+            <!-- Alt Navigasyon (Önceki / Sonraki Ders) -->
+            <div class="p-3 border-t border-borderSubtle bg-bgElevated/40 flex items-center justify-between gap-2 shrink-0">
+                <button id="prevLessonBtn" onclick="changeLesson(-1)" class="touch-btn flex-1 py-2 px-3 rounded-xl bg-bgElevated hover:bg-slate-800 border border-borderSubtle text-xs font-medium text-slate-300 disabled:opacity-40 transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-chevron-left rtl-flip"></i>
+                    <span data-i18n="prevLesson">Önceki</span>
+                </button>
+                <span id="lessonCounter" class="text-xs font-mono text-pinkLight font-semibold px-2">1 / 8</span>
+                <button id="nextLessonBtn" onclick="changeLesson(1)" class="touch-btn flex-1 py-2 px-3 rounded-xl bg-bgElevated hover:bg-slate-800 border border-borderSubtle text-xs font-medium text-slate-300 disabled:opacity-40 transition flex items-center justify-center gap-1.5">
+                    <span data-i18n="nextLesson">Sonraki</span>
+                    <i class="fa-solid fa-chevron-right rtl-flip"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- SAĞ/ANA BÖLÜM: EDİTÖR VE KONSOL -->
+        <main class="flex-1 flex flex-col lg:flex-row overflow-hidden bg-bgMain min-w-0">
+
+            <!-- KOD EDİTÖRÜ BÖLÜMÜ -->
+            <section class="flex-1 flex flex-col min-w-0 h-[56%] lg:h-full border-b lg:border-b-0 lg:border-e border-borderSubtle">
+                
+                <!-- Çoklu Dosya Sekmeleri Barı -->
+                <div class="h-11 bg-bgPanel border-b border-borderSubtle flex items-center justify-between px-2 gap-1 shrink-0">
+                    <div id="fileTabsContainer" class="flex items-center gap-1 overflow-x-auto flex-1 py-1"></div>
+                    <button onclick="openNewFileModal()" class="touch-btn shrink-0 px-2.5 h-8 rounded-lg bg-bgElevated hover:bg-pinkPrimary/20 text-pinkLight border border-borderSubtle flex items-center justify-center gap-1.5 transition active:scale-95 text-xs font-medium" data-i18n-title="newFileBtn" title="Yeni Dosya">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                        <span data-i18n="newFileShort" class="hidden sm:inline">Yeni</span>
+                    </button>
+                </div>
+
+                <!-- CodeMirror Editör Alanı (Arapça modunda bile kesinlikle LTR) -->
+                <div dir="ltr" class="flex-1 relative overflow-hidden text-left">
+                    <textarea id="codeEditorTextarea"></textarea>
+                </div>
+
+                <!-- Tablet / Mobil Dostu Hızlı Sembol & Girinti Çubuğu (Her zaman LTR) -->
+                <div dir="ltr" class="bg-bgPanel border-t border-borderSubtle px-2 py-1.5 flex items-center gap-1.5 overflow-x-auto shrink-0">
+                    <span data-i18n="quickKeysLabel" class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 px-1 hidden sm:inline">Hızlı Tuşlar:</span>
+                    <button onclick="insertSnippet('    ')" class="touch-btn px-2.5 py-1.5 rounded-lg bg-pinkPrimary/15 hover:bg-pinkPrimary/30 border border-pinkPrimary/40 text-pinkLight font-mono text-xs font-semibold shrink-0 active:scale-95">Tab ⇥</button>
+                    <button onclick="insertSnippet(':')" class="touch-btn px-3 py-1.5 rounded-lg bg-bgElevated hover:bg-slate-700 border border-borderSubtle text-slate-200 font-mono text-xs font-bold shrink-0 active:scale-95">:</button>
+                    <button onclick="insertSnippet('()', -1)" class="touch-btn px-3 py-1.5 rounded-lg bg-bgElevated hover:bg-slate-700 border border-borderSubtle text-slate-200 font-mono text-xs shrink-0 active:scale-95">( )</button>
+                    <button onclick="insertSnippet('[]', -1)" class="touch-btn px-3 py-1.5 rounded-lg bg-bgElevated hover:bg-slate-700 border border-borderSubtle text-slate-200 font-mono text-xs shrink-0 active:scale-95">[ ]</button>
+                    <button onclick="insertSnippet('{}', -1)" class="touch-btn px-3 py-1.5 rounded-lg bg-bgElevated hover:bg-slate-700 border border-borderSubtle text-slate-200 font-mono text-xs shrink-0 active:scale-95">{ }</button>
+                    <button onclick="insertSnippet('&quot;&quot;', -1)" class="touch-btn px-3 py-1.5 rounded-lg bg-bgElevated hover:bg-slate-700 border border-borderSubtle text-slate-200 font-mono text-xs shrink-0 active:scale-95">" "</button>
+                    <button onclick="insertSnippet('\'\'', -1)" class="touch-btn px-3 py-1.5 rounded-lg bg-bgElevated hover:bg-slate-700 border border-borderSubtle text-slate-200 font-mono text-xs shrink-0 active:scale-95">' '</button>
+                    <button onclick="insertSnippet('# ')" class="touch-btn px-3 py-1.5 rounded-lg bg-bgElevated hover:bg-slate-700 border border-borderSubtle text-slate-200 font-mono text-xs shrink-0 active:scale-95">#</button>
+                    <button onclick="insertSnippet(' = ')" class="touch-btn px-3 py-1.5 rounded-lg bg-bgElevated hover:bg-slate-700 border border-borderSubtle text-slate-200 font-mono text-xs shrink-0 active:scale-95">=</button>
+                    <button onclick="insertSnippet('print()', -1)" class="touch-btn px-2.5 py-1.5 rounded-lg bg-bgElevated hover:bg-slate-700 border border-borderSubtle text-purple-300 font-mono text-xs shrink-0 active:scale-95">print()</button>
+                </div>
+            </section>
+
+            <!-- KONSOL & ÇIKTI EKRANI -->
+            <section class="h-[44%] lg:h-full lg:w-[42%] xl:w-[40%] flex flex-col bg-[#0a0810] min-w-0">
+                <!-- Konsol Üst Başlık -->
+                <div class="h-11 bg-bgPanel border-b border-borderSubtle px-3.5 flex items-center justify-between shrink-0">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-terminal text-pinkPrimary text-xs"></i>
+                        <span data-i18n="consoleTitle" class="text-xs sm:text-sm font-semibold text-slate-200">Konsol Çıktısı</span>
+                        <span id="execStatusBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 font-mono">Hazır</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="copyConsoleOutput()" class="touch-btn px-2.5 py-1.5 rounded-lg bg-bgElevated hover:bg-slate-800 border border-borderSubtle text-slate-300 text-xs flex items-center gap-1.5 transition active:scale-95">
+                            <i class="fa-regular fa-copy text-pinkLight"></i>
+                            <span data-i18n="copyBtn" class="hidden sm:inline">Kopyala</span>
+                        </button>
+                        <button onclick="clearConsole()" class="touch-btn px-2.5 py-1.5 rounded-lg bg-bgElevated hover:bg-red-500/20 border border-borderSubtle hover:border-red-500/40 text-slate-300 hover:text-red-300 text-xs flex items-center gap-1.5 transition active:scale-95">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span data-i18n="clearBtn">Temizle</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Konsol Çıktı Akışı (Her zaman LTR) -->
+                <div id="consoleOutput" dir="ltr" class="flex-1 p-4 font-mono text-xs sm:text-sm overflow-y-auto space-y-1.5 select-text leading-relaxed text-left"></div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ==================== MODALLAR ==================== -->
+
+    <!-- 1. PYTHON INPUT() GİRİŞ MODALI -->
+    <div id="inputModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-bgPanel border border-pinkPrimary/50 rounded-2xl w-full max-w-md p-5 shadow-2xl pink-glow transform transition-all">
+            <div class="flex items-center gap-2.5 mb-3">
+                <div class="w-8 h-8 rounded-lg bg-pinkPrimary/20 text-pinkPrimary flex items-center justify-center">
+                    <i class="fa-solid fa-keyboard"></i>
+                </div>
+                <div>
+                    <h3 data-i18n="inputModalTitle" class="font-bold text-base text-white">Program Giriş Bekliyor</h3>
+                    <p data-i18n="inputModalSub" class="text-xs text-slate-400">Python input() fonksiyonu</p>
+                </div>
+            </div>
+            
+            <div id="inputPromptLabel" dir="auto" class="bg-bgMain border border-borderSubtle rounded-xl p-3 mb-3 font-mono text-sm text-pinkLight break-words">
+                Lütfen bir değer girin:
+            </div>
+
+            <form onsubmit="submitPythonInput(event)" class="space-y-3">
+                <input type="text" id="pythonInputField" dir="auto" autocomplete="off" data-i18n-placeholder="inputPlaceholder" placeholder="Cevabınızı buraya yazın..." class="w-full px-4 py-3 rounded-xl bg-bgMain border border-borderSubtle focus:border-pinkPrimary focus:outline-none text-white font-mono text-sm">
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="cancelPythonInput()" data-i18n="cancelBtn" class="touch-btn px-4 py-2.5 rounded-xl bg-bgElevated hover:bg-slate-800 text-slate-300 text-xs font-semibold">
+                        İptal Et
+                    </button>
+                    <button type="submit" class="touch-btn px-5 py-2.5 rounded-xl bg-pinkPrimary hover:bg-pinkLight text-white text-xs font-semibold shadow-lg flex items-center gap-1.5">
+                        <span data-i18n="sendBtn">Gönder</span>
+                        <i class="fa-solid fa-paper-plane rtl-flip"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. ÇOKLU FORMATTA KAYDET / İNDİR MODALI -->
+    <div id="saveModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-bgPanel border border-borderSubtle rounded-2xl w-full max-w-lg p-5 sm:p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-pinkPrimary/20 text-pinkPrimary flex items-center justify-center">
+                        <i class="fa-solid fa-file-arrow-down text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 data-i18n="saveModalTitle" class="font-bold text-base text-white">Dosyayı Kaydet ve İndir</h3>
+                        <p data-i18n="saveModalSub" class="text-xs text-slate-400">UTF-8 kodlamasıyla cihazınıza indirin</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('saveModal')" class="touch-btn p-2 rounded-lg text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label data-i18n="fileNameNoExtLabel" class="block text-xs font-semibold text-slate-300 mb-1.5">Dosya Adı (Uzantısız)</label>
+                    <input type="text" id="saveFileNameInput" dir="ltr" class="w-full px-3.5 py-2.5 rounded-xl bg-bgMain border border-borderSubtle focus:border-pinkPrimary focus:outline-none text-white font-mono text-sm" placeholder="ornek_kod">
+                </div>
+
+                <div>
+                    <label data-i18n="selectFormatLabel" class="block text-xs font-semibold text-slate-300 mb-2">Dosya Formatı Seçin</label>
+                    <div dir="ltr" class="grid grid-cols-4 gap-2" id="formatButtonsGrid">
+                        <button type="button" onclick="selectSaveExt('py')" data-ext="py" class="ext-choice-btn touch-btn py-2 px-2 rounded-xl border text-xs font-mono font-semibold transition">.py</button>
+                        <button type="button" onclick="selectSaveExt('js')" data-ext="js" class="ext-choice-btn touch-btn py-2 px-2 rounded-xl border text-xs font-mono font-semibold transition">.js</button>
+                        <button type="button" onclick="selectSaveExt('html')" data-ext="html" class="ext-choice-btn touch-btn py-2 px-2 rounded-xl border text-xs font-mono font-semibold transition">.html</button>
+                        <button type="button" onclick="selectSaveExt('css')" data-ext="css" class="ext-choice-btn touch-btn py-2 px-2 rounded-xl border text-xs font-mono font-semibold transition">.css</button>
+                        <button type="button" onclick="selectSaveExt('json')" data-ext="json" class="ext-choice-btn touch-btn py-2 px-2 rounded-xl border text-xs font-mono font-semibold transition">.json</button>
+                        <button type="button" onclick="selectSaveExt('txt')" data-ext="txt" class="ext-choice-btn touch-btn py-2 px-2 rounded-xl border text-xs font-mono font-semibold transition">.txt</button>
+                        <button type="button" onclick="selectSaveExt('md')" data-ext="md" class="ext-choice-btn touch-btn py-2 px-2 rounded-xl border text-xs font-mono font-semibold transition">.md</button>
+                        <button type="button" onclick="selectSaveExt('custom')" data-ext="custom" data-i18n="customExtBtn" class="ext-choice-btn touch-btn py-2 px-2 rounded-xl border text-xs font-semibold transition">Diğer...</button>
+                    </div>
+                </div>
+
+                <!-- Özel Uzantı Girişi -->
+                <div id="customExtWrapper" class="hidden">
+                    <label data-i18n="customExtLabel" class="block text-xs font-semibold text-pinkLight mb-1.5">Özel Uzantı Girin (Örn: csv, xml, sql, yaml)</label>
+                    <div dir="ltr" class="flex items-center">
+                        <span class="px-3 py-2.5 rounded-l-xl bg-bgElevated border border-r-0 border-borderSubtle text-slate-400 font-mono text-sm">.</span>
+                        <input type="text" id="customExtInput" placeholder="csv" class="flex-1 px-3 py-2.5 rounded-r-xl bg-bgMain border border-borderSubtle focus:border-pinkPrimary focus:outline-none text-white font-mono text-sm">
+                    </div>
+                </div>
+
+                <div class="bg-bgMain/80 border border-borderSubtle rounded-xl p-3 flex items-center justify-between">
+                    <span data-i18n="fileToDownloadLabel" class="text-xs text-slate-400">İndirilecek Dosya:</span>
+                    <span id="finalFileNamePreview" dir="ltr" class="font-mono text-xs sm:text-sm text-pinkLight font-semibold">main.py</span>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button onclick="closeModal('saveModal')" data-i18n="cancelBtn" class="touch-btn px-4 py-2.5 rounded-xl bg-bgElevated hover:bg-slate-800 text-slate-300 text-xs font-semibold">Vazgeç</button>
+                    <button onclick="downloadCurrentFile()" class="touch-btn px-5 py-2.5 rounded-xl bg-pinkPrimary hover:bg-pinkLight text-white text-xs font-semibold shadow-lg pink-glow flex items-center gap-2">
+                        <i class="fa-solid fa-download"></i>
+                        <span data-i18n="downloadNowBtn">Şimdi İndir</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. YENİ DOSYA OLUŞTURMA / YENİDEN ADLANDIRMA MODALI -->
+    <div id="fileNameModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-bgPanel border border-borderSubtle rounded-2xl w-full max-w-md p-5 shadow-2xl">
+            <h3 id="fileNameModalTitle" class="font-bold text-base text-white mb-1">Yeni Dosya Oluştur</h3>
+            <p data-i18n="newFileModalDesc" class="text-xs text-slate-400 mb-4">Uzantısı ile birlikte dosya adı girin (örn: hesap.py, index.html, veri.json)</p>
+            
+            <form onsubmit="confirmFileNameModal(event)" class="space-y-4">
+                <input type="text" id="modalFileNameInput" dir="ltr" class="w-full px-3.5 py-2.5 rounded-xl bg-bgMain border border-borderSubtle focus:border-pinkPrimary focus:outline-none text-white font-mono text-sm" placeholder="yeni_dosya.py" required="">
+                
+                <!-- Hızlı Şablon Seçenekleri -->
+                <div id="quickTemplateButtons" dir="ltr" class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="setModalFileName('app.py')" class="px-2.5 py-1 rounded-lg bg-bgElevated hover:bg-slate-800 text-[11px] font-mono text-pinkLight border border-borderSubtle">.py</button>
+                    <button type="button" onclick="setModalFileName('index.html')" class="px-2.5 py-1 rounded-lg bg-bgElevated hover:bg-slate-800 text-[11px] font-mono text-orange-400 border border-borderSubtle">.html</button>
+                    <button type="button" onclick="setModalFileName('style.css')" class="px-2.5 py-1 rounded-lg bg-bgElevated hover:bg-slate-800 text-[11px] font-mono text-sky-400 border border-borderSubtle">.css</button>
+                    <button type="button" onclick="setModalFileName('script.js')" class="px-2.5 py-1 rounded-lg bg-bgElevated hover:bg-slate-800 text-[11px] font-mono text-yellow-400 border border-borderSubtle">.js</button>
+                    <button type="button" onclick="setModalFileName('data.json')" class="px-2.5 py-1 rounded-lg bg-bgElevated hover:bg-slate-800 text-[11px] font-mono text-emerald-400 border border-borderSubtle">.json</button>
+                </div>
+
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('fileNameModal')" data-i18n="cancelBtn" class="touch-btn px-4 py-2 rounded-xl bg-bgElevated text-slate-300 text-xs font-semibold">İptal</button>
+                    <button type="submit" data-i18n="confirmBtn" class="touch-btn px-5 py-2 rounded-xl bg-pinkPrimary hover:bg-pinkLight text-white text-xs font-semibold">Onayla</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. CANLI WEB ÖNİZLEME MODALI (HTML / CSS / JS) -->
+    <div id="webPreviewModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-2 sm:p-5">
+        <div class="bg-bgPanel border border-borderSubtle rounded-2xl w-full h-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+            <div class="h-12 bg-bgElevated px-4 border-b border-borderSubtle flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-globe text-pinkPrimary"></i>
+                    <span data-i18n="webPreviewModalTitle" class="font-bold text-sm text-white">Canlı Web Önizleme</span>
+                    <span data-i18n="webPreviewModalSub" class="text-xs text-slate-400 hidden sm:inline">(Açık HTML, CSS ve JS dosyaları birleştirilir)</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="refreshWebPreview()" class="touch-btn px-3 py-1.5 rounded-lg bg-bgPanel hover:bg-slate-800 text-xs text-pinkLight border border-borderSubtle flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span data-i18n="refreshBtn">Yenile</span>
+                    </button>
+                    <button onclick="closeModal('webPreviewModal')" class="touch-btn p-2 rounded-lg text-slate-400 hover:text-white">
+                        <i class="fa-solid fa-xmark text-base"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="flex-1 bg-white">
+                <iframe id="webPreviewFrame" class="w-full h-full border-0" sandbox="allow-scripts allow-modals"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- BİLDİRİM (TOAST) MESAJ KUTUSU -->
+    <div id="toastNotification" class="fixed bottom-5 end-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-bgElevated border border-pinkPrimary/60 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs sm:text-sm font-medium pink-glow">
+            <i id="toastIcon" class="fa-solid fa-circle-check text-pinkPrimary text-base"></i>
+            <span id="toastMessage">İşlem başarılı!</span>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT MANTIĞI ==================== -->
+    <script>
+        /* --------------------------------------------------------------------------
+           1. ÇOKLU DİL SÖZLÜĞÜ (TR, EN, JA, AR)
+        -------------------------------------------------------------------------- */
+        const I18N = {
+            tr: {
+                dir: 'ltr',
+                pageTitle: 'PyPembe — Çok Dilli Python Editörü & Eğitim Ortamı',
+                lessonsBtn: 'Python Dersleri',
+                studioBadge: 'Stüdyo',
+                subtitle: 'Çok Dilli Python & Web Kodlama Ortamı',
+                openBtn: 'Dosya Aç',
+                openFileTitle: 'Cihazdan Dosya Yükle',
+                saveBtn: 'Kaydet',
+                saveFileTitle: 'Dosyayı Farklı Formatta İndir',
+                previewBtn: 'Önizleme',
+                previewTitle: 'HTML/CSS/JS Canlı Önizleme',
+                runBtn: 'Çalıştır',
+                tutorialHeading: 'Yeni Başlayanlar İçin Python',
+                lessonBadge: (id, total) => `Ders ${id} / ${total}`,
+                exampleCodeLabel: 'Örnek Kod',
+                loadToEditorBtn: 'Kodu Editöre Aktar',
+                prevLesson: 'Önceki',
+                nextLesson: 'Sonraki',
+                newFileBtn: 'Yeni Dosya',
+                newFileShort: 'Yeni',
+                quickKeysLabel: 'Hızlı Tuşlar:',
+                consoleTitle: 'Konsol Çıktısı',
+                copyBtn: 'Kopyala',
+                clearBtn: 'Temizle',
+                statusReady: 'Hazır',
+                statusRunning: 'Çalışıyor...',
+                statusDone: 'Tamamlandı',
+                statusError: 'Hata',
+                consoleWelcome: '✨ PyPembe Python motoru hazır! Kodunuzu yazıp sağ üstteki "Çalıştır" butonuna basın.',
+                consoleRunning: (name) => `▶ ${name} çalıştırılıyor...\n`,
+                consoleFinished: '\n✓ Program başarıyla tamamlandı.',
+                consoleErrorPrefix: '❌ Hata Oluştu:\n',
+                inputModalTitle: 'Program Giriş Bekliyor',
+                inputModalSub: 'Python input() fonksiyonu',
+                defaultInputPrompt: 'Lütfen bir değer girin:',
+                inputPlaceholder: 'Cevabınızı buraya yazın...',
+                cancelBtn: 'İptal Et',
+                sendBtn: 'Gönder',
+                inputCancelledErr: 'Kullanıcı veri girişini iptal etti.',
+                saveModalTitle: 'Dosyayı Kaydet ve İndir',
+                saveModalSub: 'UTF-8 kodlamasıyla cihazınıza indirin',
+                fileNameNoExtLabel: 'Dosya Adı (Uzantısız)',
+                selectFormatLabel: 'Dosya Formatı Seçin',
+                customExtBtn: 'Diğer...',
+                customExtLabel: 'Özel Uzantı Girin (Örn: csv, xml, sql, yaml)',
+                fileToDownloadLabel: 'İndirilecek Dosya:',
+                downloadNowBtn: 'Şimdi İndir',
+                newFileModalTitle: 'Yeni Dosya Oluştur',
+                renameFileModalTitle: 'Dosyayı Yeniden Adlandır',
+                newFileModalDesc: 'Uzantısı ile birlikte dosya adı girin (örn: hesap.py, index.html, veri.json)',
+                confirmBtn: 'Onayla',
+                webPreviewModalTitle: 'Canlı Web Önizleme',
+                webPreviewModalSub: '(Açık HTML, CSS ve JS dosyaları birleştirilir)',
+                refreshBtn: 'Yenile',
+                toastCreated: (name) => `"${name}" oluşturuldu.`,
+                toastRenamed: (name) => `Dosya adı "${name}" olarak güncellendi.`,
+                toastClosed: (name) => `"${name}" kapatıldı.`,
+                toastAtLeastOne: 'En az bir açık dosya kalmalıdır.',
+                toastLessonLoaded: (title) => `"${title}" kodu editöre aktarıldı!`,
+                toastDownloaded: (name) => `"${name}" cihazınıza indirildi!`,
+                toastUploaded: (name) => `"${name}" başarıyla yüklendi!`,
+                toastCopied: 'Konsol çıktısı panoya kopyalandı!',
+                errSyntax: '💡 İpucu: Yazım hatası (SyntaxError) var. Parantezleri, tırnak işaretlerini veya satır sonundaki iki noktayı (:) kontrol et.',
+                errIndentation: '💡 İpucu: Girinti hatası (IndentationError) var. if, for, while veya def bloklarından sonra 4 boşluk (Tab) bırakmalısın.',
+                errName: '💡 İpucu: Tanımsız isim hatası (NameError). Kullandığın değişken veya fonksiyon adını yanlış yazmış ya da henüz tanımlamamış olabilirsin.',
+                errType: '💡 İpucu: Veri tipi hatası (TypeError). Metin (str) ile sayıyı (int) doğrudan toplamaya çalışıyor olabilirsin.',
+                errValue: '💡 İpucu: Değer hatası (ValueError). Örneğin harflerden oluşan bir metni int() ile sayıya çevirmeye çalışmış olabilirsin.',
+                errZeroDiv: '💡 İpucu: Sıfıra bölme hatası! Matematikte hiçbir sayı 0\'a bölünemez.',
+                errIndex: '💡 İpucu: Liste sınırları dışına çıktın (IndexError). Listede olmayan bir sıra numarasına erişmeye çalıştın.'
+            },
+            en: {
+                dir: 'ltr',
+                pageTitle: 'PyPembe — Multilingual Python Editor & Learning Studio',
+                lessonsBtn: 'Python Lessons',
+                studioBadge: 'Studio',
+                subtitle: 'Multilingual Python & Web Coding Environment',
+                openBtn: 'Open File',
+                openFileTitle: 'Load File from Device',
+                saveBtn: 'Save',
+                saveFileTitle: 'Download File in Multiple Formats',
+                previewBtn: 'Preview',
+                previewTitle: 'Live HTML/CSS/JS Preview',
+                runBtn: 'Run',
+                tutorialHeading: 'Python for Beginners',
+                lessonBadge: (id, total) => `Lesson ${id} / ${total}`,
+                exampleCodeLabel: 'Example Code',
+                loadToEditorBtn: 'Load into Editor',
+                prevLesson: 'Previous',
+                nextLesson: 'Next',
+                newFileBtn: 'New File',
+                newFileShort: 'New',
+                quickKeysLabel: 'Quick Keys:',
+                consoleTitle: 'Console Output',
+                copyBtn: 'Copy',
+                clearBtn: 'Clear',
+                statusReady: 'Ready',
+                statusRunning: 'Running...',
+                statusDone: 'Finished',
+                statusError: 'Error',
+                consoleWelcome: '✨ PyPembe Python engine is ready! Write your code and click "Run" at the top right.',
+                consoleRunning: (name) => `▶ Running ${name}...\n`,
+                consoleFinished: '\n✓ Execution finished successfully.',
+                consoleErrorPrefix: '❌ Error Occurred:\n',
+                inputModalTitle: 'Program Waiting for Input',
+                inputModalSub: 'Python input() function',
+                defaultInputPrompt: 'Please enter a value:',
+                inputPlaceholder: 'Type your answer here...',
+                cancelBtn: 'Cancel',
+                sendBtn: 'Submit',
+                inputCancelledErr: 'User cancelled input prompt.',
+                saveModalTitle: 'Save & Download File',
+                saveModalSub: 'Download to your device with UTF-8 encoding',
+                fileNameNoExtLabel: 'File Name (without extension)',
+                selectFormatLabel: 'Choose File Format',
+                customExtBtn: 'Custom...',
+                customExtLabel: 'Enter Custom Extension (e.g. csv, xml, sql, yaml)',
+                fileToDownloadLabel: 'File to Download:',
+                downloadNowBtn: 'Download Now',
+                newFileModalTitle: 'Create New File',
+                renameFileModalTitle: 'Rename File',
+                newFileModalDesc: 'Enter file name with extension (e.g. calc.py, index.html, data.json)',
+                confirmBtn: 'Confirm',
+                webPreviewModalTitle: 'Live Web Preview',
+                webPreviewModalSub: '(Open HTML, CSS, and JS files are combined)',
+                refreshBtn: 'Refresh',
+                toastCreated: (name) => `Created "${name}".`,
+                toastRenamed: (name) => `Renamed file to "${name}".`,
+                toastClosed: (name) => `Closed "${name}".`,
+                toastAtLeastOne: 'At least one file tab must remain open.',
+                toastLessonLoaded: (title) => `Loaded "${title}" into editor!`,
+                toastDownloaded: (name) => `Downloaded "${name}" to your device!`,
+                toastUploaded: (name) => `Loaded "${name}" successfully!`,
+                toastCopied: 'Console output copied to clipboard!',
+                errSyntax: '💡 Hint: SyntaxError detected. Check your parentheses, quotes, or the colon (:) at the end of statements.',
+                errIndentation: '💡 Hint: IndentationError detected. Make sure to indent blocks after if, for, while, or def by 4 spaces (Tab).',
+                errName: '💡 Hint: NameError detected. You may have misspelled a variable/function name or used it before defining it.',
+                errType: '💡 Hint: TypeError detected. You might be trying to combine incompatible types like a string (str) and a number (int).',
+                errValue: '💡 Hint: ValueError detected. For example, trying to convert non-numeric text into an integer with int().',
+                errZeroDiv: '💡 Hint: ZeroDivisionError! In mathematics, dividing any number by 0 is undefined.',
+                errIndex: '💡 Hint: IndexError detected. You tried to access a list index that is out of range.'
+            },
+            ja: {
+                dir: 'ltr',
+                pageTitle: 'PyPembe — 多言語対応 Python エディタ & 学習環境',
+                lessonsBtn: 'Python レッスン',
+                studioBadge: 'スタジオ',
+                subtitle: '多言語対応 Python & Web コーディング環境',
+                openBtn: 'ファイルを開く',
+                openFileTitle: 'デバイスからファイルを読み込む',
+                saveBtn: '保存',
+                saveFileTitle: '多様な形式でファイルをダウンロード',
+                previewBtn: 'プレビュー',
+                previewTitle: 'HTML/CSS/JS ライブプレビュー',
+                runBtn: '実行',
+                tutorialHeading: '初心者のための Python 入門',
+                lessonBadge: (id, total) => `レッスン ${id} / ${total}`,
+                exampleCodeLabel: 'サンプルコード',
+                loadToEditorBtn: 'エディタに読み込む',
+                prevLesson: '前へ',
+                nextLesson: '次へ',
+                newFileBtn: '新規ファイル',
+                newFileShort: '新規',
+                quickKeysLabel: 'クイックキー:',
+                consoleTitle: 'コンソール出力',
+                copyBtn: 'コピー',
+                clearBtn: 'クリア',
+                statusReady: '準備完了',
+                statusRunning: '実行中...',
+                statusDone: '完了',
+                statusError: 'エラー',
+                consoleWelcome: '✨ PyPembe Python エンジンの準備ができました！コードを書いて右上の「実行」をクリックしてください。',
+                consoleRunning: (name) => `▶ ${name} を実行中...\n`,
+                consoleFinished: '\n✓ プログラムが正常に終了しました。',
+                consoleErrorPrefix: '❌ エラーが発生しました:\n',
+                inputModalTitle: '入力待機中',
+                inputModalSub: 'Python input() 関数',
+                defaultInputPrompt: '値を入力してください:',
+                inputPlaceholder: 'ここに入力してください...',
+                cancelBtn: 'キャンセル',
+                sendBtn: '送信',
+                inputCancelledErr: 'ユーザーによって入力がキャンセルされました。',
+                saveModalTitle: 'ファイルを保存してダウンロード',
+                saveModalSub: 'UTF-8 エンコーディングでデバイスに保存',
+                fileNameNoExtLabel: 'ファイル名（拡張子なし）',
+                selectFormatLabel: 'ファイル形式を選択',
+                customExtBtn: 'その他...',
+                customExtLabel: 'カスタム拡張子を入力（例: csv, xml, sql, yaml）',
+                fileToDownloadLabel: 'ダウンロードするファイル:',
+                downloadNowBtn: '今すぐダウンロード',
+                newFileModalTitle: '新規ファイル作成',
+                renameFileModalTitle: 'ファイル名を変更',
+                newFileModalDesc: '拡張子付きのファイル名を入力してください（例: calc.py, index.html, data.json）',
+                confirmBtn: '確定',
+                webPreviewModalTitle: 'ライブ Web プレビュー',
+                webPreviewModalSub: '（開いている HTML、CSS、JS ファイルが結合されます）',
+                refreshBtn: '更新',
+                toastCreated: (name) => `「${name}」を作成しました。`,
+                toastRenamed: (name) => `ファイル名を「${name}」に変更しました。`,
+                toastClosed: (name) => `「${name}」を閉じました。`,
+                toastAtLeastOne: '少なくとも1つのファイルを開いておく必要があります。',
+                toastLessonLoaded: (title) => `「${title}」をエディタに読み込みました！`,
+                toastDownloaded: (name) => `「${name}」をダウンロードしました！`,
+                toastUploaded: (name) => `「${name}」を読み込みました！`,
+                toastCopied: 'コンソール出力をクリップボードにコピーしました！',
+                errSyntax: '💡 ヒント: 構文エラー (SyntaxError) です。括弧、引用符、または行末のコロン (:) を確認してください。',
+                errIndentation: '💡 ヒント: インデントエラー (IndentationError) です。if、for、while、def の後は半角スペース4つ（Tab）で字下げしてください。',
+                errName: '💡 ヒント: 名前エラー (NameError) です。変数名や関数名のスペルミス、または未定義の変数を使用していないか確認してください。',
+                errType: '💡 ヒント: 型エラー (TypeError) です。文字列 (str) と数値 (int) を直接足そうとしていませんか？',
+                errValue: '💡 ヒント: 値エラー (ValueError) です。数字以外の文字列を int() で数値に変換しようとした可能性があります。',
+                errZeroDiv: '💡 ヒント: ゼロ除算エラー (ZeroDivisionError) です！数値を 0 で割ることはできません。',
+                errIndex: '💡 ヒント: インデックスエラー (IndexError) です。リストの範囲外の位置にアクセスしようとしました。'
+            },
+            ar: {
+                dir: 'rtl',
+                pageTitle: 'PyPembe — محرر بايثون متعدد اللغات ومنصة تعليمية',
+                lessonsBtn: 'دروس بايثون',
+                studioBadge: 'استوديو',
+                subtitle: 'بيئة برمجة بايثون والويب متعددة اللغات',
+                openBtn: 'فتح ملف',
+                openFileTitle: 'تحميل ملف من الجهاز',
+                saveBtn: 'حفظ',
+                saveFileTitle: 'تنزيل الملف بصيغ متعددة',
+                previewBtn: 'معاينة',
+                previewTitle: 'معاينة حية لـ HTML/CSS/JS',
+                runBtn: 'تشغيل',
+                tutorialHeading: 'بايثون للمبتدئين',
+                lessonBadge: (id, total) => `الدرس ${id} / ${total}`,
+                exampleCodeLabel: 'كود تجريبي',
+                loadToEditorBtn: 'تحميل إلى المحرر',
+                prevLesson: 'السابق',
+                nextLesson: 'التالي',
+                newFileBtn: 'ملف جديد',
+                newFileShort: 'جديد',
+                quickKeysLabel: 'مفاتيح سريعة:',
+                consoleTitle: 'مخرجات وحدة التحكم',
+                copyBtn: 'نسخ',
+                clearBtn: 'مسح',
+                statusReady: 'جاهز',
+                statusRunning: 'قيد التشغيل...',
+                statusDone: 'اكتمل',
+                statusError: 'خطأ',
+                consoleWelcome: '✨ محرك بايثون PyPembe جاهز! اكتب الكود الخاص بك واضغط على زر "تشغيل" في الأعلى.',
+                consoleRunning: (name) => `▶ جاري تشغيل ${name}...\n`,
+                consoleFinished: '\n✓ اكتمل تنفيذ البرنامج بنجاح.',
+                consoleErrorPrefix: '❌ حدث خطأ:\n',
+                inputModalTitle: 'البرنامج ينتظر الإدخال',
+                inputModalSub: 'دالة الإدخال input() في بايثون',
+                defaultInputPrompt: 'يرجى إدخال قيمة:',
+                inputPlaceholder: 'اكتب إجابتك هنا...',
+                cancelBtn: 'إلغاء',
+                sendBtn: 'إرسال',
+                inputCancelledErr: 'قام المستخدم بإلغاء عملية الإدخال.',
+                saveModalTitle: 'حفظ وتنزيل الملف',
+                saveModalSub: 'تنزيل إلى جهازك بترميز UTF-8',
+                fileNameNoExtLabel: 'اسم الملف (بدون امتداد)',
+                selectFormatLabel: 'اختر صيغة الملف',
+                customExtBtn: 'أخرى...',
+                customExtLabel: 'أدخل امتداداً مخصصاً (مثل: csv, xml, sql, yaml)',
+                fileToDownloadLabel: 'الملف الذي سيتم تنزيله:',
+                downloadNowBtn: 'تنزيل الآن',
+                newFileModalTitle: 'إنشاء ملف جديد',
+                renameFileModalTitle: 'إعادة تسمية الملف',
+                newFileModalDesc: 'أدخل اسم الملف مع الامتداد (مثل: calc.py, index.html, data.json)',
+                confirmBtn: 'تأكيد',
+                webPreviewModalTitle: 'معاينة الويب الحية',
+                webPreviewModalSub: '(يتم دمج ملفات HTML و CSS و JS المفتوحة)',
+                refreshBtn: 'تحديث',
+                toastCreated: (name) => `تم إنشاء "${name}".`,
+                toastRenamed: (name) => `تم تغيير اسم الملف إلى "${name}".`,
+                toastClosed: (name) => `تم إغلاق "${name}".`,
+                toastAtLeastOne: 'يجب أن يبقى ملف واحد مفتوحاً على الأقل.',
+                toastLessonLoaded: (title) => `تم تحميل "${title}" إلى المحرر!`,
+                toastDownloaded: (name) => `تم تنزيل "${name}" إلى جهازك!`,
+                toastUploaded: (name) => `تم تحميل "${name}" بنجاح!`,
+                toastCopied: 'تم نسخ مخرجات وحدة التحكم إلى الحافظة!',
+                errSyntax: '💡 تلميح: خطأ في بناء الجملة (SyntaxError). تحقق من الأقواس وعلامات التنصيص أو النقطتين (:) في نهاية السطر.',
+                errIndentation: '💡 تلميح: خطأ في المسافة البادئة (IndentationError). يجب ترك 4 مسافات (Tab) بعد if و for و while و def.',
+                errName: '💡 تلميح: خطأ في الاسم (NameError). تأكد من كتابة اسم المتغير أو الدالة بشكل صحيح وتعريفه مسبقاً.',
+                errType: '💡 تلميح: خطأ في نوع البيانات (TypeError). قد تحاول جمع نص (str) مع رقم (int) مباشرة.',
+                errValue: '💡 تلميح: خطأ في القيمة (ValueError). مثلاً محاولة تحويل نص يحتوي على حروف إلى رقم باستخدام int().',
+                errZeroDiv: '💡 تلميح: خطأ القسمة على صفر (ZeroDivisionError)! لا يمكن قسمة أي رقم على صفر في الرياضيات.',
+                errIndex: '💡 تلميح: خطأ في الفهرس (IndexError). لقد حاولت الوصول إلى عنصر خارج حدود القائمة.'
+            }
+        };
+
+        /* --------------------------------------------------------------------------
+           2. ÇOKLU DİLLİ PYTHON EĞİTİM DERSLERİ (TR, EN, JA, AR)
+        -------------------------------------------------------------------------- */
+        const PYTHON_LESSONS = [
+            {
+                id: 1,
+                tr: {
+                    shortTitle: "1. Merhaba Dünya",
+                    title: "1. Merhaba Dünya ve print()",
+                    desc: "Python'da ekrana yazı, sayı veya sonuç yazdırmak için <code>print()</code> fonksiyonu kullanılır. Metinler çift tırnak (<code>\" \"</code>) veya tek tırnak (<code>' '</code>) içine yazılır.",
+                    tips: "Satır başına <code>#</code> koyarak bilgisayarın görmezden geleceği yorum notları ekleyebilirsin.",
+                    code: `# İlk Python programımıza hoş geldin!
+print("Merhaba Dünya! 🌸")
+print("PyPembe ile Python öğreniyorum.")
+
+# Matematiksel işlemleri doğrudan yazdırabiliriz:
+print("5 + 7 işleminin sonucu:", 5 + 7)`
+                },
+                en: {
+                    shortTitle: "1. Hello World",
+                    title: "1. Hello World & print()",
+                    desc: "In Python, the <code>print()</code> function is used to display text, numbers, or results on the screen. Text strings are wrapped in double quotes (<code>\" \"</code>) or single quotes (<code>' '</code>).",
+                    tips: "Start a line with <code>#</code> to write comments that the computer ignores.",
+                    code: `# Welcome to your first Python program!
+print("Hello World! 🌸")
+print("I am learning Python with PyPembe.")
+
+# We can print math operations directly:
+print("Result of 5 + 7:", 5 + 7)`
+                },
+                ja: {
+                    shortTitle: "1. ハローワールド",
+                    title: "1. ハローワールドと print()",
+                    desc: "Pythonで画面に文字や数値、計算結果を表示するには <code>print()</code> 関数を使います。文字列はダブルクォーテーション (<code>\" \"</code>) またはシングルクォーテーション (<code>' '</code>) で囲みます。",
+                    tips: "行の先頭に <code>#</code> をつけると、コンピュータに無視されるコメントメモを書けます。",
+                    code: `# 最初のPythonプログラムへようこそ！
+print("こんにちは、世界！ 🌸")
+print("PyPembeでPythonを学んでいます。")
+
+# 計算結果もそのまま表示できます：
+print("5 + 7 の計算結果:", 5 + 7)`
+                },
+                ar: {
+                    shortTitle: "1. مرحباً بالعالم",
+                    title: "1. مرحباً بالعالم ودالة print()",
+                    desc: "في بايثون، تُستخدم دالة <code>print()</code> لطباعة النصوص أو الأرقام أو النتائج على الشاشة. تُكتب النصوص داخل علامات تنصيص مزدوجة (<code>\" \"</code>) أو مفردة (<code>' '</code>).",
+                    tips: "ضع رمز <code>#</code> في بداية السطر لإضافة ملاحظات تعليقية يتجاهلها الحاسوب.",
+                    code: `# أهلاً بك في برنامج بايثون الأول!
+print("مرحباً بالعالم! 🌸")
+print("أنا أتعلم بايثون مع PyPembe.")
+
+# يمكننا طباعة العمليات الحسابية مباشرة:
+print("ناتج جمع 5 + 7 هو:", 5 + 7)`
+                }
+            },
+            {
+                id: 2,
+                tr: {
+                    shortTitle: "2. Değişkenler",
+                    title: "2. Değişkenler ve Veri Tipleri",
+                    desc: "Değişkenler, verileri hafızada saklayan etiketli kutular gibidir. Python'da veri tipini önceden belirtmene gerek yoktur; değer atadığında otomatik algılanır.",
+                    tips: "Temel tipler: <b>str</b> (metin), <b>int</b> (tam sayı), <b>float</b> (ondalıklı sayı), <b>bool</b> (True/False).",
+                    code: `# Değişken tanımlama
+isim = "Zeynep"          # str (Metin)
+yas = 16                 # int (Tam sayı)
+boy = 1.68               # float (Ondalıklı sayı)
+ogrenci_mi = True        # bool (Mantıksal değer)
+
+# f-string ile değişkenleri metin içinde kullanma:
+print(f"Merhaba, benim adım {isim} ve {yas} yaşındayım.")
+print(f"Boyum {boy} metre. Öğrenci miyim? {ogrenci_mi}")`
+                },
+                en: {
+                    shortTitle: "2. Variables",
+                    title: "2. Variables & Data Types",
+                    desc: "Variables act like labeled boxes that store data in memory. You don't need to declare types beforehand in Python—they are detected automatically when assigned.",
+                    tips: "Core types: <b>str</b> (text), <b>int</b> (integer), <b>float</b> (decimal), <b>bool</b> (True/False).",
+                    code: `# Defining variables
+name = "Alice"           # str (Text)
+age = 16                 # int (Integer)
+height = 1.68            # float (Decimal number)
+is_student = True        # bool (Boolean value)
+
+# Using f-strings to embed variables inside text:
+print(f"Hello, my name is {name} and I am {age} years old.")
+print(f"My height is {height}m. Am I a student? {is_student}")`
+                },
+                ja: {
+                    shortTitle: "2. 変数とデータ型",
+                    title: "2. 変数と基本的なデータ型",
+                    desc: "変数はデータをメモリに保存するラベル付きの箱のようなものです。Pythonでは事前に型を宣言する必要はなく、値を代入すると自動的に判定されます。",
+                    tips: "基本の型: <b>str</b> (文字列), <b>int</b> (整数), <b>float</b> (小数), <b>bool</b> (True/False)。",
+                    code: `# 変数の定義
+name = "サクラ"          # str (文字列)
+age = 16                 # int (整数)
+height = 1.68            # float (小数)
+is_student = True        # bool (真偽値)
+
+# f文字列を使って変数をテキストに埋め込む：
+print(f"こんにちは、私の名前は{name}で、{age}歳です。")
+print(f"身長は{height}mです。学生ですか？ {is_student}")`
+                },
+                ar: {
+                    shortTitle: "2. المتغيرات",
+                    title: "2. المتغيرات وأنواع البيانات",
+                    desc: "المتغيرات تشبه الصناديق المسماة التي تحفظ البيانات في الذاكرة. في بايثون لا تحتاج لتحديد نوع البيانات مسبقاً، بل يتم التعرف عليه تلقائياً.",
+                    tips: "الأنواع الأساسية: <b>str</b> (نص)، <b>int</b> (عدد صحيح)، <b>float</b> (عدد عشري)، <b>bool</b> (True/False).",
+                    code: `# تعريف المتغيرات
+name = "ليلى"            # str (نص)
+age = 16                 # int (عدد صحيح)
+height = 1.68            # float (عدد عشري)
+is_student = True        # bool (قيمة منطقية)
+
+# استخدام f-string لدمج المتغيرات داخل النص:
+print(f"مرحباً، اسمي {name} وعمري {age} سنة.")
+print(f"طولي {height} متر. هل أنا طالبة؟ {is_student}")`
+                }
+            },
+            {
+                id: 3,
+                tr: {
+                    shortTitle: "3. input() Girişi",
+                    title: "3. Kullanıcıdan Veri Alma (input)",
+                    desc: "Programlarının etkileşimli olması için <code>input()</code> fonksiyonu ile kullanıcıdan veri alabilirsin. Dikkat: <code>input()</code> her zaman metin (str) döndürür; sayısal işlem için <code>int()</code> ile dönüştürmelisin.",
+                    tips: "Kodu çalıştırdığında ekranda şık bir giriş penceresi açılacaktır.",
+                    code: `# Kullanıcıdan adını ve doğum yılını isteyelim
+ad = input("Adınız nedir? ")
+dogum_yili = int(input("Hangi yılda doğdunuz? "))
+
+yas = 2026 - dogum_yili
+print(f"Tanıştığımıza memnun oldum {ad}!")
+print(f"2026 yılı itibarıyla {yas} yaşındasınız.")`
+                },
+                en: {
+                    shortTitle: "3. User Input",
+                    title: "3. Getting User Input with input()",
+                    desc: "To make your programs interactive, use the <code>input()</code> function. Note: <code>input()</code> always returns text (str), so convert it with <code>int()</code> for math.",
+                    tips: "When you run this code, an interactive input dialog will pop up.",
+                    code: `# Ask the user for their name and birth year
+name = input("What is your name? ")
+birth_year = int(input("What year were you born? "))
+
+age = 2026 - birth_year
+print(f"Nice to meet you, {name}!")
+print(f"As of 2026, you are {age} years old.")`
+                },
+                ja: {
+                    shortTitle: "3. ユーザー入力",
+                    title: "3. input() でユーザーから入力を受け取る",
+                    desc: "対話型のプログラムを作るには <code>input()</code> 関数を使います。注意：<code>input()</code> は常に文字列 (str) を返すため、計算には <code>int()</code> で変換が必要です。",
+                    tips: "コードを実行すると、画面に入力ダイアログが表示されます。",
+                    code: `# ユーザーに名前と生まれ年を尋ねる
+name = input("お名前は何ですか？ ")
+birth_year = int(input("西暦何年生まれですか？ "))
+
+age = 2026 - birth_year
+print(f"はじめまして、{name}さん！")
+print(f"2026年時点で {age} 歳ですね。")`
+                },
+                ar: {
+                    shortTitle: "3. إدخال المستخدم",
+                    title: "3. استقبال البيانات من المستخدم عبر input()",
+                    desc: "لجعل برامجك تفاعلية، استخدم دالة <code>input()</code>. تنبيه: تُرجع هذه الدالة نصاً (str) دائماً، لذا استخدم <code>int()</code> لتحويله إلى رقم.",
+                    tips: "عند تشغيل الكود ستظهر نافذة تفاعلية لإدخال البيانات.",
+                    code: `# نطلب من المستخدم اسمه وسنة ميلاده
+name = input("ما هو اسمك؟ ")
+birth_year = int(input("في أي عام ولدت؟ "))
+
+age = 2026 - birth_year
+print(f"تشرفت بمعرفتك يا {name}!")
+print(f"في عام 2026، عمرك هو {age} سنة.")`
+                }
+            },
+            {
+                id: 4,
+                tr: {
+                    shortTitle: "4. Koşullar (if)",
+                    title: "4. Koşullu İfadeler (if / elif / else)",
+                    desc: "Programın farklı durumlara göre karar vermesini sağlar. Python'da bloklar süslü parantez yerine <b>4 boşlukluk girinti (Tab)</b> ile belirlenir.",
+                    tips: "Karşılaştırma operatörleri: <code>==</code> (eşit mi), <code>!=</code> (eşit değil), <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code>.",
+                    code: `not_ortalamasi = int(input("Sınav notunuzu girin (0-100): "))
+
+if not_ortalamasi >= 85:
+    print("Harika! Takdir belgesi aldınız. 🏆")
+elif not_ortalamasi >= 70:
+    print("Tebrikler! Teşekkür belgesi aldınız. 🌟")
+elif not_ortalamasi >= 50:
+    print("Dersi başarıyla geçtiniz. 👍")
+else:
+    print("Maalesef dersten kaldınız, daha çok çalışmalısın. 📚")`
+                },
+                en: {
+                    shortTitle: "4. Conditions (if)",
+                    title: "4. Conditional Statements (if / elif / else)",
+                    desc: "Allows your program to make decisions based on conditions. In Python, code blocks are defined by <b>4 spaces of indentation (Tab)</b> instead of curly braces.",
+                    tips: "Comparison operators: <code>==</code> (equals), <code>!=</code> (not equal), <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code>.",
+                    code: `score = int(input("Enter your exam score (0-100): "))
+
+if score >= 85:
+    print("Awesome! You earned High Honors. 🏆")
+elif score >= 70:
+    print("Congratulations! You earned Honors. 🌟")
+elif score >= 50:
+    print("You passed the course! 👍")
+else:
+    print("Unfortunately you did not pass. Keep studying! 📚")`
+                },
+                ja: {
+                    shortTitle: "4. 条件分岐 (if)",
+                    title: "4. 条件分岐 (if / elif / else)",
+                    desc: "条件に応じてプログラムの動作を分岐させます。Pythonでは波括弧の代わりに <b>半角スペース4つのインデント (Tab)</b> でブロックを表現します。",
+                    tips: "比較演算子: <code>==</code> (等しい), <code>!=</code> (等しくない), <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code>。",
+                    code: `score = int(input("テストの点数を入力してください (0-100): "))
+
+if score >= 85:
+    print("素晴らしい！最優秀賞です。 🏆")
+elif score >= 70:
+    print("おめでとうございます！優秀賞です。 🌟")
+elif score >= 50:
+    print("合格です！ 👍")
+else:
+    print("残念ながら不合格です。次は頑張りましょう！ 📚")`
+                },
+                ar: {
+                    shortTitle: "4. الشروط (if)",
+                    title: "4. الجمل الشرطية (if / elif / else)",
+                    desc: "تتيح للبرنامج اتخاذ قرارات مختلفة حسب الشروط. في بايثون يتم تحديد الكتل البرمجية عبر <b>4 مسافات بادئة (Tab)</b> بدلاً من الأقواس المعقوفة.",
+                    tips: "عوامل المقارنة: <code>==</code> (يساوي)، <code>!=</code> (لا يساوي)، <code>&gt;</code>، <code>&lt;</code>، <code>&gt;=</code>، <code>&lt;=</code>.",
+                    code: `score = int(input("أدخل درجتك في الامتحان (0-100): "))
+
+if score >= 85:
+    print("رائع! لقد حصلت على تقدير امتياز. 🏆")
+elif score >= 70:
+    print("تهانينا! لقد حصلت على تقدير جيد جداً. 🌟")
+elif score >= 50:
+    print("لقد نجحت في المادة! 👍")
+else:
+    print("للأسف لم تنجح، حاول المذاكرة أكثر. 📚")`
+                }
+            },
+            {
+                id: 5,
+                tr: {
+                    shortTitle: "5. Döngüler",
+                    title: "5. Döngüler (for ve while)",
+                    desc: "Tekrarlayan işlemleri tek tek yazmak yerine döngüleri kullanırız. <code>for</code> belirli bir aralıkta, <code>while</code> ise bir koşul doğru olduğu sürece çalışır.",
+                    tips: "<code>range(1, 6)</code> ifadesi 1'den başlar ve 6 hariç (1, 2, 3, 4, 5) sayılar üretir.",
+                    code: `print("--- 1'den 5'e kadar kareler (for döngüsü) ---")
+for sayi in range(1, 6):
+    print(f"{sayi} sayısının karesi = {sayi ** 2}")
+
+print("\\n--- Geri Sayım (while döngüsü) ---")
+sayac = 3
+while sayac > 0:
+    print(f"Başlamaya {sayac}...")
+    sayac -= 1
+print("Roket fırlatıldı! 🚀")`
+                },
+                en: {
+                    shortTitle: "5. Loops",
+                    title: "5. Loops (for & while)",
+                    desc: "Use loops to repeat actions without writing duplicate code. <code>for</code> iterates over a sequence, while <code>while</code> runs as long as a condition stays True.",
+                    tips: "<code>range(1, 6)</code> starts at 1 and stops before 6 (producing 1, 2, 3, 4, 5).",
+                    code: `print("--- Squares from 1 to 5 (for loop) ---")
+for num in range(1, 6):
+    print(f"Square of {num} = {num ** 2}")
+
+print("\\n--- Countdown (while loop) ---")
+counter = 3
+while counter > 0:
+    print(f"Launching in {counter}...")
+    counter -= 1
+print("Rocket launched! 🚀")`
+                },
+                ja: {
+                    shortTitle: "5. 繰り返し処理",
+                    title: "5. ループ処理 (for と while)",
+                    desc: "同じ処理を何度も書かずに繰り返すためにループを使います。<code>for</code> は指定した回数や範囲を繰り返し、<code>while</code> は条件が真の間繰り返します。",
+                    tips: "<code>range(1, 6)</code> は1から始まり、6の手前まで (1, 2, 3, 4, 5) の数値を生成します。",
+                    code: `print("--- 1から5までの2乗 (forループ) ---")
+for num in range(1, 6):
+    print(f"{num} の2乗 = {num ** 2}")
+
+print("\\n--- カウントダウン (whileループ) ---")
+counter = 3
+while counter > 0:
+    print(f"発射まで {counter}...")
+    counter -= 1
+print("ロケット発射！ 🚀")`
+                },
+                ar: {
+                    shortTitle: "5. الحلقات التكرارية",
+                    title: "5. الحلقات التكرارية (for و while)",
+                    desc: "نستخدم الحلقات لتكرار العمليات دون إعادة كتابة الكود. تعمل <code>for</code> على نطاق محدد، بينما تستمر <code>while</code> طالما الشرط صحيح.",
+                    tips: "الدالة <code>range(1, 6)</code> تبدأ من 1 وتتوقف قبل 6 (تُنتج 1، 2، 3، 4، 5).",
+                    code: `print("--- مربعات الأعداد من 1 إلى 5 (حلقة for) ---")
+for num in range(1, 6):
+    print(f"مربع العدد {num} = {num ** 2}")
+
+print("\\n--- العد التنازلي (حلقة while) ---")
+counter = 3
+while counter > 0:
+    print(f"الإطلاق خلال {counter}...")
+    counter -= 1
+print("تم إطلاق الصاروخ! 🚀")`
+                }
+            },
+            {
+                id: 6,
+                tr: {
+                    shortTitle: "6. Listeler & Sözlük",
+                    title: "6. Listeler ve Sözlükler",
+                    desc: "<b>Listeler</b> <code>[ ]</code> birden fazla veriyi sıralı tutar. <b>Sözlükler</b> <code>{ }</code> ise verileri <code>anahtar: değer</code> çiftleri halinde saklar.",
+                    tips: "Listeye yeni eleman eklemek için <code>.append()</code> metodunu kullanabilirsin.",
+                    code: `# Liste (List) Örneği
+diller = ["Python", "JavaScript", "HTML", "CSS"]
+diller.append("SQL")
+
+print("Öğrendiğim diller:", diller)
+print("İlk dil:", diller[0])
+
+# Sözlük (Dictionary) Örneği
+ogrenci = {
+    "ad": "Elif",
+    "bolum": "Yazılım Mühendisliği",
+    "puan": 95
+}
+print(f"\\nÖğrenci: {ogrenci['ad']} - Bölüm: {ogrenci['bolum']}")`
+                },
+                en: {
+                    shortTitle: "6. Lists & Dicts",
+                    title: "6. Lists & Dictionaries",
+                    desc: "<b>Lists</b> <code>[ ]</code> store multiple items in an ordered sequence. <b>Dictionaries</b> <code>{ }</code> store data as <code>key: value</code> pairs.",
+                    tips: "Use the <code>.append()</code> method to add a new item to the end of a list.",
+                    code: `# List Example
+languages = ["Python", "JavaScript", "HTML", "CSS"]
+languages.append("SQL")
+
+print("Languages I am learning:", languages)
+print("First language:", languages[0])
+
+# Dictionary Example
+student = {
+    "name": "Maya",
+    "major": "Software Engineering",
+    "score": 95
+}
+print(f"\\nStudent: {student['name']} - Major: {student['major']}")`
+                },
+                ja: {
+                    shortTitle: "6. リストと辞書",
+                    title: "6. リスト (List) と辞書 (Dictionary)",
+                    desc: "<b>リスト</b> <code>[ ]</code> は複数のデータを順番に保持します。<b>辞書</b> <code>{ }</code> はデータを <code>キー: 値</code> のペアで管理します。",
+                    tips: "リストに新しい要素を追加するには <code>.append()</code> メソッドを使います。",
+                    code: `# リスト (List) の例
+languages = ["Python", "JavaScript", "HTML", "CSS"]
+languages.append("SQL")
+
+print("学習中の言語:", languages)
+print("最初の言語:", languages[0])
+
+# 辞書 (Dictionary) の例
+student = {
+    "name": "ユイ",
+    "major": "ソフトウェア工学",
+    "score": 95
+}
+print(f"\\n学生: {student['name']} - 専攻: {student['major']}")`
+                },
+                ar: {
+                    shortTitle: "6. القوائم والقواميس",
+                    title: "6. القوائم (Lists) والقواميس (Dictionaries)",
+                    desc: "<b>القوائم</b> <code>[ ]</code> تحفظ عدة عناصر مرتبة. أما <b>القواميس</b> <code>{ }</code> فتحفظ البيانات على شكل أزواج <code>مفتاح: قيمة</code>.",
+                    tips: "لإضافة عنصر جديد إلى نهاية القائمة استخدم الدالة <code>.append()</code>.",
+                    code: `# مثال على القائمة (List)
+languages = ["Python", "JavaScript", "HTML", "CSS"]
+languages.append("SQL")
+
+print("اللغات التي أتعلمها:", languages)
+print("أول لغة:", languages[0])
+
+# مثال على القاموس (Dictionary)
+student = {
+    "name": "سارة",
+    "major": "هندسة البرمجيات",
+    "score": 95
+}
+print(f"\\nالطالبة: {student['name']} - التخصص: {student['major']}")`
+                }
+            },
+            {
+                id: 7,
+                tr: {
+                    shortTitle: "7. Fonksiyonlar",
+                    title: "7. Fonksiyonlar (def)",
+                    desc: "Belirli bir görevi yapan kod bloklarını <code>def</code> anahtar kelimesiyle paketleyip tekrar tekrar çağırabiliriz. Sonuç döndürmek için <code>return</code> kullanılır.",
+                    tips: "Fonksiyon isimleri küçük harfle ve kelimeler arası alt çizgi (<code>_</code>) ile yazılır.",
+                    code: `def kdv_hesapla(fiyat, oran=20):
+    kdv_tutari = fiyat * (oran / 100)
+    toplam = fiyat + kdv_tutari
+    return toplam
+
+urun_fiyati = 250
+odenecek = kdv_hesapla(urun_fiyati)
+print(f"{urun_fiyati} TL ürünün %20 KDV dahil fiyatı: {odenecek} TL")
+
+# Farklı bir oran ile çağıralım
+kitap_fiyati = kdv_hesapla(100, oran=10)
+print(f"100 TL kitabın %10 KDV dahil fiyatı: {kitap_fiyati} TL")`
+                },
+                en: {
+                    shortTitle: "7. Functions",
+                    title: "7. Functions (def)",
+                    desc: "Package reusable blocks of code using the <code>def</code> keyword so you can call them anytime. Use <code>return</code> to send back a result.",
+                    tips: "Function names are written in lowercase with underscores (<code>_</code>) separating words.",
+                    code: `def calculate_tax(price, rate=20):
+    tax_amount = price * (rate / 100)
+    total = price + tax_amount
+    return total
+
+item_price = 250
+final_price = calculate_tax(item_price)
+print(f"Total with 20% tax on {item_price}: {final_price}")
+
+# Calling with a custom rate
+book_price = calculate_tax(100, rate=10)
+print(f"Total with 10% tax on 100: {book_price}")`
+                },
+                ja: {
+                    shortTitle: "7. 関数 (def)",
+                    title: "7. 関数定義 (def)",
+                    desc: "特定の処理を行うコードの塊を <code>def</code> キーワードで定義し、何度でも呼び出せます。計算結果を返すには <code>return</code> を使います。",
+                    tips: "関数名は小文字とアンダースコア (<code>_</code>) を使って書くのが一般的です。",
+                    code: `def calculate_tax(price, rate=10):
+    tax_amount = price * (rate / 100)
+    total = price + tax_amount
+    return total
+
+item_price = 1000
+final_price = calculate_tax(item_price)
+print(f"{item_price}円の税込価格 (10%): {final_price}円")
+
+# 別の税率を指定して呼び出す
+reduced_price = calculate_tax(1000, rate=8)
+print(f"1000円の軽減税率価格 (8%): {reduced_price}円")`
+                },
+                ar: {
+                    shortTitle: "7. الدوال (def)",
+                    title: "7. الدوال البرمجية (def)",
+                    desc: "يمكنك تجميع الكود القابل لإعادة الاستخدام باستخدام الكلمة المفتاحية <code>def</code> واستدعائه وقتما تشاء. نستخدم <code>return</code> لإرجاع النتيجة.",
+                    tips: "تُكتب أسماء الدوال بأحرف صغيرة مع شرطة سفلية (<code>_</code>) بين الكلمات.",
+                    code: `def calculate_tax(price, rate=15):
+    tax_amount = price * (rate / 100)
+    total = price + tax_amount
+    return total
+
+item_price = 200
+final_price = calculate_tax(item_price)
+print(f"السعر شامل الضريبة 15% على {item_price}: {final_price}")
+
+# استدعاء الدالة بنسبة ضريبة مختلفة
+book_price = calculate_tax(100, rate=5)
+print(f"السعر شامل الضريبة 5% على 100: {book_price}")`
+                }
+            },
+            {
+                id: 8,
+                tr: {
+                    shortTitle: "8. Mini Proje",
+                    title: "8. Mini Proje: Sayı Tahmin Oyunu",
+                    desc: "Şimdiye kadar öğrendiğimiz değişkenler, <code>while</code> döngüsü, <code>if/else</code> ve <code>random</code> modülünü birleştirerek gerçek bir oyun yapalım!",
+                    tips: "Tahminini gir ve bilgisayarın tuttuğu sayıyı en az denemede bulmaya çalış!",
+                    code: `import random
+
+gizli_sayi = random.randint(1, 20)
+tahmin_hakki = 5
+
+print("🎯 1 ile 20 arasında bir sayı tuttum! Bakalım bulabilecek misin?")
+
+while tahmin_hakki > 0:
+    tahmin = int(input(f"Tahminin nedir? (Kalan hak: {tahmin_hakki}): "))
+    
+    if tahmin == gizli_sayi:
+        print(f"🎉 TEBRİKLER! Doğru sayı {gizli_sayi} idi!")
+        break
+    elif tahmin < gizli_sayi:
+        print("⬆️ Daha BÜYÜK bir sayı söyle.")
+    else:
+        print("⬇️ Daha KÜÇÜK bir sayı söyle.")
+        
+    tahmin_hakki -= 1
+
+if tahmin_hakki == 0:
+    print(f"😢 Hakkın bitti! Tuttuğum sayı {gizli_sayi} idi.")`
+                },
+                en: {
+                    shortTitle: "8. Mini Project",
+                    title: "8. Mini Project: Number Guessing Game",
+                    desc: "Let's combine variables, a <code>while</code> loop, <code>if/else</code> statements, and the <code>random</code> module to build a playable game!",
+                    tips: "Enter your guess and try to find the secret number before running out of tries!",
+                    code: `import random
+
+secret_number = random.randint(1, 20)
+attempts = 5
+
+print("🎯 I picked a number between 1 and 20! Can you guess it?")
+
+while attempts > 0:
+    guess = int(input(f"Your guess? (Attempts left: {attempts}): "))
+    
+    if guess == secret_number:
+        print(f"🎉 CONGRATS! The secret number was {secret_number}!")
+        break
+    elif guess < secret_number:
+        print("⬆️ Try a HIGHER number.")
+    else:
+        print("⬇️ Try a LOWER number.")
+        
+    attempts -= 1
+
+if attempts == 0:
+    print(f"😢 Out of attempts! The number was {secret_number}.")`
+                },
+                ja: {
+                    shortTitle: "8. ミニ制作",
+                    title: "8. ミニプロジェクト：数当てゲーム",
+                    desc: "これまで学んだ変数、<code>while</code> ループ、<code>if/else</code> 条件分岐、そして <code>random</code> モジュールを組み合わせてゲームを作りましょう！",
+                    tips: "予想する数字を入力して、チャンスがなくなる前に正解を見つけよう！",
+                    code: `import random
+
+secret_number = random.randint(1, 20)
+attempts = 5
+
+print("🎯 1から20までの数字を思い浮かべました！当てられるかな？")
+
+while attempts > 0:
+    guess = int(input(f"予想を入力 (残り回数: {attempts}): "))
+    
+    if guess == secret_number:
+        print(f"🎉 おめでとう！正解は {secret_number} でした！")
+        break
+    elif guess < secret_number:
+        print("⬆️ もっと大きい数字です。")
+    else:
+        print("⬇️ もっと小さい数字です。")
+        
+    attempts -= 1
+
+if attempts == 0:
+    print(f"😢 残念！正解は {secret_number} でした。")`
+                },
+                ar: {
+                    shortTitle: "8. مشروع مصغر",
+                    title: "8. مشروع مصغر: لعبة تخمين الرقم",
+                    desc: "لنجمع المتغيرات وحلقة <code>while</code> وجمل <code>if/else</code> ووحدة <code>random</code> لبناء لعبة تفاعلية ممتعة!",
+                    tips: "أدخل تخمينك وحاول اكتشاف الرقم السري قبل نفاد محاولاتك!",
+                    code: `import random
+
+secret_number = random.randint(1, 20)
+attempts = 5
+
+print("🎯 لقد اخترت رقماً بين 1 و 20! هل يمكنك تخمينه؟")
+
+while attempts > 0:
+    guess = int(input(f"ما هو تخمينك؟ (المحاولات المتبقية: {attempts}): "))
+    
+    if guess == secret_number:
+        print(f"🎉 تهانينا! الرقم الصحيح هو {secret_number}!")
+        break
+    elif guess < secret_number:
+        print("⬆️ جرب رقماً أكبر.")
+    else:
+        print("⬇️ جرب رقماً أصغر.")
+        
+    attempts -= 1
+
+if attempts == 0:
+    print(f"😢 انتهت محاولاتك! الرقم السري كان {secret_number}.")`
+                }
+            }
+        ];
+
+        /* --------------------------------------------------------------------------
+           3. UYGULAMA DURUMU (STATE) VE DOSYA YÖNETİMİ
+        -------------------------------------------------------------------------- */
+        let currentLang = 'tr';
+        let currentExecState = 'ready'; // 'ready', 'running', 'success', 'error'
+
+        let files = [
+            {
+                id: 'file-1',
+                name: 'merhaba.py',
+                content: `# PyPembe Kod Editörüne Hoş Geldin! 🌸
+# Sol paneldeki "Python Dersleri" ile adım adım öğrenebilir
+# veya kendi Python kodlarını yazıp hemen çalıştırabilirsin.
+
+isim = input("Adın nedir? ")
+print(f"Merhaba {isim}! Python dünyasına harika bir başlangıç yaptın. 🚀")
+
+for i in range(1, 4):
+    print(f"Adım {i}: Kod yazmak çok keyifli!")
+`
+            },
+            {
+                id: 'file-2',
+                name: 'ornek_web.html',
+                content: `<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            background: #0d0b14;
+            color: #fff;
+            font-family: sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .kart {
+            background: #161224;
+            border: 2px solid #ff4d94;
+            padding: 24px 32px;
+            border-radius: 16px;
+            text-align: center;
+        }
+        button {
+            background: #ff4d94;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="kart">
+        <h2>PyPembe Web Önizleme 🌸</h2>
+        <p>HTML, CSS ve JS dosyalarını düzenleyip "Önizleme" butonuna basabilirsin.</p>
+        <button onclick="alert('Merhaba!')">Tıkla</button>
+    </div>
+</body>
+</html>`
+            },
+            {
+                id: 'file-3',
+                name: 'ayarlar.json',
+                content: `{
+    "editor": "PyPembe",
+    "surum": "2.0",
+    "tema": "pembe-karanlik",
+    "diller": ["tr", "en", "ja", "ar"],
+    "desteklenen_formatlar": ["py", "js", "html", "css", "json", "txt"]
+}`
+            }
+        ];
+
+        let activeFileId = 'file-1';
+        let editor = null;
+        let currentLessonIndex = 0;
+        let pendingInputResolve = null;
+        let pendingInputReject = null;
+        let selectedSaveExtension = 'py';
+        let fileModalMode = 'create';
+        let targetRenameFileId = null;
+
+        function t(key, ...args) {
+            const pack = I18N[currentLang] || I18N.tr;
+            const val = pack[key] !== undefined ? pack[key] : I18N.tr[key];
+            return typeof val === 'function' ? val(...args) : (val || key);
+        }
+
+        /* --------------------------------------------------------------------------
+           4. BAŞLATMA (INIT) & DİL DEĞİŞTİRME (RTL / LTR DAHİL)
+        -------------------------------------------------------------------------- */
+        function loadExternalScript(src) {
+            return new Promise((resolve) => {
+                const s = document.createElement('script');
+                s.src = src;
+                s.onload = () => resolve(true);
+                s.onerror = () => resolve(false);
+                document.head.appendChild(s);
+            });
+        }
+
+        function loadExternalStyle(href) {
+            const l = document.createElement('link');
+            l.rel = 'stylesheet';
+            l.href = href;
+            document.head.appendChild(l);
+        }
+
+        async function ensureLibrariesLoaded() {
+            // CodeMirror yüklenmediyse yedek CDN'den dene
+            if (typeof CodeMirror === 'undefined') {
+                loadExternalStyle('https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.css');
+                const loaded = await loadExternalScript('https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.js');
+                if (loaded) {
+                    await Promise.all([
+                        loadExternalScript('https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/python/python.min.js'),
+                        loadExternalScript('https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/javascript/javascript.min.js'),
+                        loadExternalScript('https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/css/css.min.js'),
+                        loadExternalScript('https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/xml/xml.min.js'),
+                        loadExternalScript('https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/htmlmixed/htmlmixed.min.js')
+                    ]);
+                }
+            }
+
+            // Skulpt yüklenmediyse yedek CDN'den dene
+            if (typeof Sk === 'undefined') {
+                const skLoaded = await loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/skulpt/1.2.0/skulpt.min.js');
+                if (skLoaded) {
+                    await loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/skulpt/1.2.0/skulpt-stdlib.js');
+                }
+            }
+        }
+
+        window.addEventListener('load', async () => {
+            await ensureLibrariesLoaded();
+            initEditor();
+            renderFileTabs();
+            applyLanguageUI();
+
+            if (window.innerWidth < 768) {
+                const sidebar = document.getElementById('lessonsSidebar');
+                sidebar.classList.add(currentLang === 'ar' ? 'translate-x-full' : '-translate-x-full');
+            }
+        });
+
+        function setLanguage(lang) {
+            if (!I18N[lang]) return;
+            currentLang = lang;
+            applyLanguageUI();
+        }
+
+        function applyLanguageUI() {
+            const pack = I18N[currentLang];
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = pack.dir;
+            document.title = pack.pageTitle;
+
+            // Statik metinleri çevir
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (pack[key] && typeof pack[key] === 'string') {
+                    el.textContent = pack[key];
+                }
+            });
+
+            // Title (Tooltip) özniteliklerini çevir
+            document.querySelectorAll('[data-i18n-title]').forEach(el => {
+                const key = el.getAttribute('data-i18n-title');
+                if (pack[key]) el.title = pack[key];
+            });
+
+            // Placeholder özniteliklerini çevir
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (pack[key]) el.placeholder = pack[key];
+            });
+
+            // Mobil yan panel gizleme sınıfını RTL/LTR yönüne göre güncelle
+            const sidebar = document.getElementById('lessonsSidebar');
+            if (window.innerWidth < 768 && (sidebar.classList.contains('-translate-x-full') || sidebar.classList.contains('translate-x-full'))) {
+                sidebar.classList.remove('-translate-x-full', 'translate-x-full');
+                sidebar.classList.add(pack.dir === 'rtl' ? 'translate-x-full' : '-translate-x-full');
+            }
+
+            // Dersleri ve durum rozetini güncel dilde yeniden çiz
+            renderLessonsUI();
+            updateExecBadgeTranslation();
+
+            // Konsolda yalnızca başlangıç mesajı varsa onu da yeni dile çevir
+            const consoleEl = document.getElementById('consoleOutput');
+            if (consoleEl.children.length <= 1 && (!consoleEl.firstElementChild || consoleEl.firstElementChild.dataset.welcome === 'true')) {
+                consoleEl.innerHTML = `<div data-welcome="true" dir="${pack.dir}" class="text-slate-500 italic ${pack.dir === 'rtl' ? 'text-right' : 'text-left'}">${pack.consoleWelcome}</div>`;
+            }
+
+            if (editor) {
+                setTimeout(() => editor.refresh(), 20);
+            }
+        }
+
+        function initEditor() {
+            const textarea = document.getElementById('codeEditorTextarea');
+
+            if (typeof CodeMirror !== 'undefined') {
+                editor = CodeMirror.fromTextArea(textarea, {
+                    mode: 'python',
+                    lineNumbers: true,
+                    indentUnit: 4,
+                    tabSize: 4,
+                    indentWithTabs: false,
+                    autoCloseBrackets: true,
+                    matchBrackets: true,
+                    lineWrapping: true,
+                    extraKeys: {
+                        "Tab": function(cm) {
+                            if (cm.somethingSelected()) {
+                                cm.indentSelection("add");
+                            } else {
+                                cm.replaceSelection("    ", "end");
+                            }
+                        },
+                        "Ctrl-Enter": function() { runPythonCode(); },
+                        "Cmd-Enter": function() { runPythonCode(); }
+                    }
+                });
+            } else {
+                // CodeMirror yüklenemezse tam uyumlu yerel fallback editör oluştur
+                textarea.className = 'w-full h-full bg-[#0d0b14] text-slate-100 font-mono text-sm p-4 focus:outline-none resize-none leading-relaxed';
+                textarea.setAttribute('spellcheck', 'false');
+                const changeHandlers = [];
+
+                textarea.addEventListener('input', () => {
+                    changeHandlers.forEach(fn => fn());
+                });
+
+                textarea.addEventListener('keydown', (e) => {
+                    if (e.key === 'Tab') {
+                        e.preventDefault();
+                        const start = textarea.selectionStart;
+                        const end = textarea.selectionEnd;
+                        textarea.value = textarea.value.substring(0, start) + '    ' + textarea.value.substring(end);
+                        textarea.selectionStart = textarea.selectionEnd = start + 4;
+                        changeHandlers.forEach(fn => fn());
+                    } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                        e.preventDefault();
+                        runPythonCode();
+                    }
+                });
+
+                editor = {
+                    getValue: () => textarea.value,
+                    setValue: (val) => { textarea.value = val; },
+                    setOption: () => {},
+                    refresh: () => {},
+                    focus: () => textarea.focus(),
+                    on: (evt, fn) => { if (evt === 'change') changeHandlers.push(fn); },
+                    getDoc: () => ({
+                        getCursor: () => ({ line: 0, ch: textarea.selectionStart || 0 }),
+                        replaceRange: (text) => {
+                            const start = textarea.selectionStart || 0;
+                            const end = textarea.selectionEnd || 0;
+                            textarea.value = textarea.value.substring(0, start) + text + textarea.value.substring(end);
+                            const nextPos = start + text.length;
+                            textarea.selectionStart = textarea.selectionEnd = nextPos;
+                            changeHandlers.forEach(fn => fn());
+                        },
+                        setCursor: (pos) => {
+                            if (typeof pos.ch === 'number') {
+                                textarea.selectionStart = textarea.selectionEnd = Math.max(0, pos.ch);
+                            }
+                        }
+                    })
+                };
+            }
+
+            const activeFile = getActiveFile();
+            editor.setValue(activeFile.content);
+            updateEditorModeByFilename(activeFile.name);
+
+            editor.on('change', () => {
+                const file = getActiveFile();
+                if (file) {
+                    file.content = editor.getValue();
+                }
+            });
+        }
+
+        function getActiveFile() {
+            return files.find(f => f.id === activeFileId) || files[0];
+        }
+
+        function updateEditorModeByFilename(filename) {
+            const ext = filename.split('.').pop().toLowerCase();
+            let mode = 'python';
+            if (ext === 'js' || ext === 'json') mode = 'javascript';
+            else if (ext === 'css') mode = 'css';
+            else if (ext === 'html' || ext === 'xml') mode = 'htmlmixed';
+            else if (ext === 'txt' || ext === 'md') mode = 'text/plain';
+            editor.setOption('mode', mode);
+        }
+
+        /* --------------------------------------------------------------------------
+           5. ÇOKLU DOSYA SEKMELERİ YÖNETİMİ
+        -------------------------------------------------------------------------- */
+        function getFileIconClass(filename) {
+            const ext = filename.split('.').pop().toLowerCase();
+            switch (ext) {
+                case 'py': return 'fa-brands fa-python text-pinkPrimary';
+                case 'js': return 'fa-brands fa-js text-yellow-400';
+                case 'html': return 'fa-brands fa-html5 text-orange-500';
+                case 'css': return 'fa-brands fa-css3-alt text-sky-400';
+                case 'json': return 'fa-solid fa-brackets-curly text-emerald-400';
+                default: return 'fa-regular fa-file-lines text-slate-400';
+            }
+        }
+
+        function renderFileTabs() {
+            const container = document.getElementById('fileTabsContainer');
+            container.innerHTML = '';
+
+            files.forEach(file => {
+                const isActive = file.id === activeFileId;
+                const tab = document.createElement('div');
+                tab.className = `touch-btn group flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-mono cursor-pointer border transition shrink-0 ${
+                    isActive 
+                    ? 'bg-bgElevated border-pinkPrimary/60 text-white shadow-sm' 
+                    : 'bg-transparent border-transparent text-slate-400 hover:bg-bgElevated/50 hover:text-slate-200'
+                }`;
+
+                tab.onclick = () => switchFile(file.id);
+
+                tab.innerHTML = `
+                    <i class="${getFileIconClass(file.name)}"></i>
+                    <span dir="ltr" ondblclick="openRenameFileModal('${file.id}', event)">${escapeHtml(file.name)}</span>
+                    <button onclick="openRenameFileModal('${file.id}', event)" class="opacity-60 hover:opacity-100 hover:text-pinkLight p-0.5">
+                        <i class="fa-solid fa-pen text-[10px]"></i>
+                    </button>
+                    ${files.length > 1 ? `
+                        <button onclick="deleteFile('${file.id}', event)" class="opacity-60 hover:opacity-100 hover:text-red-400 p-0.5">
+                            <i class="fa-solid fa-xmark text-[11px]"></i>
+                        </button>
+                    ` : ''}
+                `;
+                container.appendChild(tab);
+            });
+        }
+
+        function switchFile(id) {
+            if (activeFileId === id) return;
+            activeFileId = id;
+            const file = getActiveFile();
+            editor.setValue(file.content);
+            updateEditorModeByFilename(file.name);
+            renderFileTabs();
+            setTimeout(() => editor.refresh(), 10);
+        }
+
+        function openNewFileModal() {
+            fileModalMode = 'create';
+            document.getElementById('fileNameModalTitle').textContent = t('newFileModalTitle');
+            document.getElementById('modalFileNameInput').value = `code_${files.length + 1}.py`;
+            document.getElementById('quickTemplateButtons').classList.remove('hidden');
+            openModal('fileNameModal');
+            setTimeout(() => document.getElementById('modalFileNameInput').focus(), 50);
+        }
+
+        function openRenameFileModal(id, event) {
+            if (event) event.stopPropagation();
+            const file = files.find(f => f.id === id);
+            if (!file) return;
+            fileModalMode = 'rename';
+            targetRenameFileId = id;
+            document.getElementById('fileNameModalTitle').textContent = t('renameFileModalTitle');
+            document.getElementById('modalFileNameInput').value = file.name;
+            document.getElementById('quickTemplateButtons').classList.add('hidden');
+            openModal('fileNameModal');
+            setTimeout(() => document.getElementById('modalFileNameInput').focus(), 50);
+        }
+
+        function setModalFileName(name) {
+            document.getElementById('modalFileNameInput').value = name;
+        }
+
+        function confirmFileNameModal(event) {
+            event.preventDefault();
+            let rawName = document.getElementById('modalFileNameInput').value.trim();
+            if (!rawName) return;
+            if (!rawName.includes('.')) rawName += '.py';
+
+            if (fileModalMode === 'create') {
+                const newId = 'file-' + Date.now();
+                const ext = rawName.split('.').pop().toLowerCase();
+                let defaultContent = '';
+                if (ext === 'py') defaultContent = `# ${rawName}\nprint("Hello PyPembe!")\n`;
+                else if (ext === 'html') defaultContent = `<!DOCTYPE html>\n<html>\n<body>\n    <h1>Hello World</h1>\n</body>\n</html>`;
+                else if (ext === 'json') defaultContent = `{\n    "app": "PyPembe",\n    "active": true\n}`;
+
+                files.push({ id: newId, name: rawName, content: defaultContent });
+                activeFileId = newId;
+                editor.setValue(defaultContent);
+                updateEditorModeByFilename(rawName);
+                showToast(t('toastCreated', rawName));
+            } else if (fileModalMode === 'rename') {
+                const file = files.find(f => f.id === targetRenameFileId);
+                if (file) {
+                    file.name = rawName;
+                    if (file.id === activeFileId) {
+                        updateEditorModeByFilename(rawName);
+                    }
+                    showToast(t('toastRenamed', rawName));
+                }
+            }
+
+            renderFileTabs();
+            closeModal('fileNameModal');
+        }
+
+        function deleteFile(id, event) {
+            if (event) event.stopPropagation();
+            if (files.length <= 1) {
+                showToast(t('toastAtLeastOne'), true);
+                return;
+            }
+            const idx = files.findIndex(f => f.id === id);
+            if (idx === -1) return;
+            const deletedName = files[idx].name;
+            files.splice(idx, 1);
+
+            if (activeFileId === id) {
+                activeFileId = files[Math.max(0, idx - 1)].id;
+                const current = getActiveFile();
+                editor.setValue(current.content);
+                updateEditorModeByFilename(current.name);
+            }
+            renderFileTabs();
+            showToast(t('toastClosed', deletedName));
+        }
+
+        /* --------------------------------------------------------------------------
+           6. HIZLI SEMBOL EKLEME (TABLET / MOBİL DOSTU)
+        -------------------------------------------------------------------------- */
+        function insertSnippet(text, cursorOffset = 0) {
+            editor.focus();
+            const doc = editor.getDoc();
+            const cursor = doc.getCursor();
+            doc.replaceRange(text, cursor);
+            if (cursorOffset !== 0) {
+                const newPos = doc.getCursor();
+                doc.setCursor({ line: newPos.line, ch: newPos.ch + cursorOffset });
+            }
+        }
+
+        /* --------------------------------------------------------------------------
+           7. GERÇEK PYTHON ÇALIŞTIRMA MOTORU (SKULPT + INTERAKTİF INPUT)
+        -------------------------------------------------------------------------- */
+        function appendConsole(text, type = 'normal') {
+            const consoleEl = document.getElementById('consoleOutput');
+            const line = document.createElement('div');
+            line.className = 'whitespace-pre-wrap break-words';
+
+            if (type === 'error') {
+                line.className += ' text-red-400 bg-red-950/30 border-l-2 border-red-500 pl-2.5 py-1.5 rounded-r-lg my-1';
+            } else if (type === 'system') {
+                line.className += ' text-slate-400 text-xs italic';
+            } else if (type === 'input-echo') {
+                line.className += ' text-pinkLight';
+            } else {
+                line.className += ' text-emerald-300';
+            }
+
+            line.textContent = text;
+            consoleEl.appendChild(line);
+            consoleEl.scrollTop = consoleEl.scrollHeight;
+        }
+
+        function clearConsole() {
+            document.getElementById('consoleOutput').innerHTML = '';
+            setExecBadge('ready');
+        }
+
+        function setExecBadge(state) {
+            currentExecState = state;
+            updateExecBadgeTranslation();
+        }
+
+        function updateExecBadgeTranslation() {
+            const badge = document.getElementById('execStatusBadge');
+            badge.className = 'text-[10px] px-2 py-0.5 rounded-full font-mono ';
+            if (currentExecState === 'running') {
+                badge.textContent = t('statusRunning');
+                badge.className += 'bg-pinkPrimary/20 text-pinkLight animate-pulse';
+            } else if (currentExecState === 'success') {
+                badge.textContent = t('statusDone');
+                badge.className += 'bg-emerald-500/20 text-emerald-300';
+            } else if (currentExecState === 'error') {
+                badge.textContent = t('statusError');
+                badge.className += 'bg-red-500/20 text-red-300';
+            } else {
+                badge.textContent = t('statusReady');
+                badge.className += 'bg-slate-800 text-slate-400';
+            }
+        }
+
+        function builtinInputHandler(promptText) {
+            return new Promise((resolve, reject) => {
+                pendingInputResolve = resolve;
+                pendingInputReject = reject;
+
+                const label = document.getElementById('inputPromptLabel');
+                label.textContent = promptText || t('defaultInputPrompt');
+
+                const inputField = document.getElementById('pythonInputField');
+                inputField.value = '';
+
+                openModal('inputModal');
+                setTimeout(() => inputField.focus(), 80);
+            });
+        }
+
+        function submitPythonInput(event) {
+            event.preventDefault();
+            const val = document.getElementById('pythonInputField').value;
+            const promptShown = document.getElementById('inputPromptLabel').textContent;
+            closeModal('inputModal');
+
+            appendConsole(`${promptShown} ${val}`, 'input-echo');
+
+            if (pendingInputResolve) {
+                const res = pendingInputResolve;
+                pendingInputResolve = null;
+                pendingInputReject = null;
+                res(val);
+            }
+        }
+
+        function cancelPythonInput() {
+            closeModal('inputModal');
+            if (pendingInputReject) {
+                const rej = pendingInputReject;
+                pendingInputResolve = null;
+                pendingInputReject = null;
+                rej(new Error(t('inputCancelledErr')));
+            }
+        }
+
+        function formatLocalizedPythonError(err) {
+            const raw = err.toString();
+            let hint = '';
+
+            if (raw.includes('SyntaxError')) hint = t('errSyntax');
+            else if (raw.includes('IndentationError')) hint = t('errIndentation');
+            else if (raw.includes('NameError')) hint = t('errName');
+            else if (raw.includes('TypeError')) hint = t('errType');
+            else if (raw.includes('ValueError')) hint = t('errValue');
+            else if (raw.includes('ZeroDivisionError')) hint = t('errZeroDiv');
+            else if (raw.includes('IndexError')) hint = t('errIndex');
+
+            return hint ? `${raw}\n${hint}` : raw;
+        }
+
+        async function runPythonCode() {
+            const activeFile = getActiveFile();
+            const ext = activeFile.name.split('.').pop().toLowerCase();
+
+            if (ext === 'html') {
+                openWebPreview();
+                return;
+            }
+
+            const code = editor.getValue();
+            clearConsole();
+            setExecBadge('running');
+            appendConsole(t('consoleRunning', activeFile.name), 'system');
+
+            if (typeof Sk === 'undefined') {
+                appendConsole(t('consoleErrorPrefix') + 'Python motoru (Skulpt) yüklenemedi. Lütfen internet bağlantınızı kontrol edip sayfayı yenileyin.', 'error');
+                setExecBadge('error');
+                return;
+            }
+
+            let outputBuffer = '';
+            function outf(text) {
+                outputBuffer += text;
+                if (outputBuffer.endsWith('\n')) {
+                    appendConsole(outputBuffer.slice(0, -1), 'normal');
+                    outputBuffer = '';
+                }
+            }
+
+            function builtinRead(x) {
+                if (Sk.builtinFiles === undefined || Sk.builtinFiles["files"][x] === undefined) {
+                    throw "Module not found: '" + x + "'";
+                }
+                return Sk.builtinFiles["files"][x];
+            }
+
+            Sk.configure({
+                output: outf,
+                read: builtinRead,
+                inputfun: builtinInputHandler,
+                inputfunTakesPrompt: true,
+                __future__: Sk.python3
+            });
+
+            try {
+                await Sk.misceval.asyncToPromise(() => {
+                    return Sk.importMainWithBody("<stdin>", false, code, true);
+                });
+
+                if (outputBuffer.length > 0) {
+                    appendConsole(outputBuffer, 'normal');
+                }
+                appendConsole(t('consoleFinished'), 'system');
+                setExecBadge('success');
+            } catch (err) {
+                if (outputBuffer.length > 0) {
+                    appendConsole(outputBuffer, 'normal');
+                }
+                appendConsole(t('consoleErrorPrefix') + formatLocalizedPythonError(err), 'error');
+                setExecBadge('error');
+            }
+        }
+
+        /* --------------------------------------------------------------------------
+           8. İNTERAKTİF EĞİTİM PANELİ MANTIĞI (4 DİLDE)
+        -------------------------------------------------------------------------- */
+        function renderLessonsUI() {
+            const pillsContainer = document.getElementById('lessonPills');
+            pillsContainer.innerHTML = '';
+
+            PYTHON_LESSONS.forEach((lessonObj, index) => {
+                const loc = lessonObj[currentLang] || lessonObj.tr;
+                const isActive = index === currentLessonIndex;
+                const pill = document.createElement('button');
+                pill.className = `touch-btn px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition shrink-0 ${
+                    isActive 
+                    ? 'bg-pinkPrimary text-white font-semibold shadow-md' 
+                    : 'bg-bgElevated text-slate-400 hover:text-white border border-borderSubtle'
+                }`;
+                pill.textContent = loc.shortTitle;
+                pill.onclick = () => {
+                    currentLessonIndex = index;
+                    renderLessonsUI();
+                };
+                pillsContainer.appendChild(pill);
+            });
+
+            const lessonObj = PYTHON_LESSONS[currentLessonIndex];
+            const loc = lessonObj[currentLang] || lessonObj.tr;
+            const contentArea = document.getElementById('lessonContentArea');
+            contentArea.innerHTML = `
+                <div class="space-y-3">
+                    <span class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-pinkPrimary/15 text-pinkLight border border-pinkPrimary/30">
+                        ${t('lessonBadge', lessonObj.id, PYTHON_LESSONS.length)}
+                    </span>
+                    <h3 class="text-base sm:text-lg font-bold text-white leading-snug">${loc.title}</h3>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${loc.desc}</p>
+                    
+                    <div class="bg-bgMain border border-borderSubtle rounded-xl p-3 text-xs text-slate-300 flex gap-2.5 items-start">
+                        <i class="fa-solid fa-lightbulb text-amber-400 mt-0.5"></i>
+                        <div>${loc.tips}</div>
+                    </div>
+
+                    <div class="pt-1">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">${t('exampleCodeLabel')}</span>
+                            <button onclick="loadLessonCodeToEditor(${currentLessonIndex})" class="touch-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-pinkPrimary hover:bg-pinkLight text-white text-xs font-semibold shadow transition active:scale-95">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                <span>${t('loadToEditorBtn')}</span>
+                            </button>
+                        </div>
+                        <pre dir="ltr" class="bg-[#0a0810] border border-borderSubtle rounded-xl p-3 font-mono text-xs text-slate-200 overflow-x-auto leading-relaxed text-left">${escapeHtml(loc.code)}</pre>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('lessonCounter').textContent = `${currentLessonIndex + 1} / ${PYTHON_LESSONS.length}`;
+            document.getElementById('prevLessonBtn').disabled = currentLessonIndex === 0;
+            document.getElementById('nextLessonBtn').disabled = currentLessonIndex === PYTHON_LESSONS.length - 1;
+        }
+
+        function changeLesson(delta) {
+            const next = currentLessonIndex + delta;
+            if (next >= 0 && next < PYTHON_LESSONS.length) {
+                currentLessonIndex = next;
+                renderLessonsUI();
+            }
+        }
+
+        function loadLessonCodeToEditor(index) {
+            const lessonObj = PYTHON_LESSONS[index];
+            if (!lessonObj) return;
+            const loc = lessonObj[currentLang] || lessonObj.tr;
+
+            const activeFile = getActiveFile();
+            if (!activeFile.name.endsWith('.py')) {
+                const pyFile = files.find(f => f.name.endsWith('.py'));
+                if (pyFile) {
+                    activeFileId = pyFile.id;
+                } else {
+                    const newId = 'file-' + Date.now();
+                    files.push({ id: newId, name: `lesson_${lessonObj.id}.py`, content: '' });
+                    activeFileId = newId;
+                }
+                renderFileTabs();
+            }
+
+            editor.setValue(loc.code);
+            updateEditorModeByFilename(getActiveFile().name);
+            showToast(t('toastLessonLoaded', loc.shortTitle));
+
+            if (window.innerWidth < 768) {
+                const sidebar = document.getElementById('lessonsSidebar');
+                sidebar.classList.add(currentLang === 'ar' ? 'translate-x-full' : '-translate-x-full');
+            }
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('lessonsSidebar');
+            if (window.innerWidth < 768) {
+                const hiddenClass = currentLang === 'ar' ? 'translate-x-full' : '-translate-x-full';
+                sidebar.classList.toggle(hiddenClass);
+            } else {
+                sidebar.classList.toggle('hidden');
+            }
+            setTimeout(() => editor && editor.refresh(), 310);
+        }
+
+        /* --------------------------------------------------------------------------
+           9. ÇOKLU FORMATTA KAYDETME, İNDİRME VE DOSYA YÜKLEME
+        -------------------------------------------------------------------------- */
+        function openSaveModal() {
+            const activeFile = getActiveFile();
+            const parts = activeFile.name.split('.');
+            const currentExt = parts.length > 1 ? parts.pop().toLowerCase() : 'py';
+            const baseName = parts.join('.') || 'code';
+
+            document.getElementById('saveFileNameInput').value = baseName;
+
+            const standardExts = ['py', 'js', 'html', 'css', 'json', 'txt', 'md'];
+            if (standardExts.includes(currentExt)) {
+                selectSaveExt(currentExt);
+            } else {
+                selectSaveExt('custom');
+                document.getElementById('customExtInput').value = currentExt;
+            }
+
+            updateSavePreview();
+            openModal('saveModal');
+        }
+
+        function selectSaveExt(ext) {
+            selectedSaveExtension = ext;
+            document.querySelectorAll('.ext-choice-btn').forEach(btn => {
+                if (btn.dataset.ext === ext) {
+                    btn.className = 'ext-choice-btn touch-btn py-2 px-2 rounded-xl border border-pinkPrimary bg-pinkPrimary/20 text-pinkLight text-xs font-mono font-semibold transition';
+                } else {
+                    btn.className = 'ext-choice-btn touch-btn py-2 px-2 rounded-xl border border-borderSubtle bg-bgMain text-slate-300 hover:border-slate-500 text-xs font-mono font-semibold transition';
+                }
+            });
+
+            const customWrapper = document.getElementById('customExtWrapper');
+            if (ext === 'custom') {
+                customWrapper.classList.remove('hidden');
+            } else {
+                customWrapper.classList.add('hidden');
+            }
+            updateSavePreview();
+        }
+
+        function getResolvedSaveFilename() {
+            const base = document.getElementById('saveFileNameInput').value.trim() || 'file';
+            let ext = selectedSaveExtension;
+            if (ext === 'custom') {
+                ext = document.getElementById('customExtInput').value.trim().replace(/^\.+/, '') || 'txt';
+            }
+            return `${base}.${ext}`;
+        }
+
+        function updateSavePreview() {
+            document.getElementById('finalFileNamePreview').textContent = getResolvedSaveFilename();
+        }
+
+        document.getElementById('saveFileNameInput').addEventListener('input', updateSavePreview);
+        document.getElementById('customExtInput').addEventListener('input', updateSavePreview);
+
+        function downloadCurrentFile() {
+            const filename = getResolvedSaveFilename();
+            const content = editor.getValue();
+
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            closeModal('saveModal');
+            showToast(t('toastDownloaded', filename));
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const content = e.target.result;
+                const newId = 'file-' + Date.now();
+                files.push({
+                    id: newId,
+                    name: file.name,
+                    content: content
+                });
+                activeFileId = newId;
+                editor.setValue(content);
+                updateEditorModeByFilename(file.name);
+                renderFileTabs();
+                showToast(t('toastUploaded', file.name));
+            };
+            reader.readAsText(file, 'UTF-8');
+            event.target.value = '';
+        }
+
+        /* --------------------------------------------------------------------------
+           10. CANLI WEB ÖNİZLEME & YARDIMCI FONKSİYONLAR
+        -------------------------------------------------------------------------- */
+        function openWebPreview() {
+            refreshWebPreview();
+            openModal('webPreviewModal');
+        }
+
+        function refreshWebPreview() {
+            const activeFile = getActiveFile();
+            let htmlContent = '';
+
+            if (activeFile.name.endsWith('.html')) {
+                htmlContent = activeFile.content;
+            } else {
+                const htmlFile = files.find(f => f.name.endsWith('.html'));
+                htmlContent = htmlFile ? htmlFile.content : `<!DOCTYPE html><html><body style="background:#0d0b14;color:#fff;font-family:sans-serif;padding:2rem;"><h2>HTML File Not Found</h2><p>Open or create an <code>.html</code> file to preview it here.</p></body></html>`;
+            }
+
+            const extraCss = files.filter(f => f.name.endsWith('.css')).map(f => `<style>${f.content}</style>`).join('\n');
+            const extraJs = files.filter(f => f.name.endsWith('.js')).map(f => `<script>${f.content}<\/script>`).join('\n');
+
+            const combinedDoc = `${htmlContent}\n${extraCss}\n${extraJs}`;
+            const iframe = document.getElementById('webPreviewFrame');
+            iframe.srcdoc = combinedDoc;
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        function showToast(message, isWarning = false) {
+            const toast = document.getElementById('toastNotification');
+            const msgEl = document.getElementById('toastMessage');
+            const iconEl = document.getElementById('toastIcon');
+
+            msgEl.textContent = message;
+            iconEl.className = isWarning 
+                ? 'fa-solid fa-triangle-exclamation text-amber-400 text-base' 
+                : 'fa-solid fa-circle-check text-pinkPrimary text-base';
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        function copyConsoleOutput() {
+            const text = document.getElementById('consoleOutput').innerText;
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast(t('toastCopied'));
+        }
+
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+    </script>
+
+</body></html>
